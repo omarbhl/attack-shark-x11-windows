@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button Assignments — OpenShark Mouse Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'snow-white': '#E0E4EB',
+        'frost-silver': '#C7CDD4',
+        'titanium-silver': '#9BA2AC',
+        'slate': '#59606B',
+        'charcoal': '#252A32',
+        'deep-space': '#101319',
+        'obsidian': '#14171D',
+        'dark-glass': '#1B2029',
+        'smoked-glass': '#252A32',
+        'elevated-glass': '#303641',
+        'illuminated-glass': '#454D5C',
+        'text-primary': '#F1F3F7',
+        'text-secondary': '#C7CDD4',
+        'text-muted': '#9BA2AC',
+        'text-disabled': '#656C77',
+        'lavender-highlight': '#D5C5FF',
+        'lavender-primary': '#B9A5F5',
+        'lavender-secondary': '#A38AE8',
+        'lavender-deep': '#8065C4',
+        'normal': '#E0E4EB',
+        'warning': '#E8B76A',
+        'critical': '#F06B70',
+        'unknown': '#9BA2AC',
+        'dark-primary': '#B9A5F5',
+        'dark-on-primary': '#101319',
+        'dark-secondary': '#A38AE8',
+        'dark-on-secondary': '#101319',
+        'dark-surface': '#101319',
+        'dark-on-surface': '#F1F3F7',
+        'dark-surface-container': '#1B2029',
+        'dark-surface-container-high': '#252A32',
+        'dark-surface-container-highest': '#303641',
+        'dark-on-surface-variant': '#C7CDD4',
+        'dark-outline': '#59606B',
+        'dark-outline-variant': '#454D5C',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '1.2px', fontWeight: '600' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .lunar-canvas {
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(155, 162, 172, 0.24), transparent 48%),
+        radial-gradient(ellipse at 85% 100%, rgba(185, 165, 245, 0.035), transparent 45%),
+        linear-gradient(145deg, #303641 0%, #1B2029 45%, #101319 100%);
+    }
+    .glass-sidebar {
+      background: linear-gradient(180deg, rgba(27, 32, 41, 0.72) 0%, rgba(16, 19, 25, 0.84) 100%);
+      backdrop-filter: blur(28px);
+    }
+    .glass-smoked {
+      background: linear-gradient(145deg, rgba(224, 228, 235, 0.10), rgba(224, 228, 235, 0.025) 45%, rgba(16, 19, 25, 0.30));
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(224, 228, 235, 0.15);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .glass-elevated {
+      background: linear-gradient(145deg, rgba(89, 96, 107, 0.70), rgba(37, 42, 50, 0.88) 45%, rgba(16, 19, 25, 0.94));
+      backdrop-filter: blur(32px);
+      border: 1px solid rgba(224, 228, 235, 0.25);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.22), 0 16px 48px rgba(0, 0, 0, 0.40);
+    }
+    .glass-recessed {
+      background: rgba(10, 13, 18, 0.36);
+      border: 1px solid rgba(224, 228, 235, 0.09);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.20);
+    }
+    .glass-lavender {
+      background: linear-gradient(145deg, rgba(185, 165, 245, 0.22), rgba(128, 101, 196, 0.08));
+      border: 1px solid rgba(185, 165, 245, 0.65);
+      box-shadow: inset 0 1px 0 rgba(213, 197, 255, 0.20), 0 0 14px rgba(185, 165, 245, 0.16);
+    }
+  </style>
+</head>
+<body class="lunar-canvas min-h-[1024px] font-body text-text-primary antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] relative overflow-hidden flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDkwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIj48c3RvcCBzdG9wLWNvbG9yPSIjQzdDREQ0IiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9Ii40OCIgc3RvcC1jb2xvcj0iI0YxRjNGNyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0M3Q0RENCIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48ZmlsdGVyIGlkPSJiIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIvPjwvZmlsdGVyPjwvZGVmcz48ZyBmaWxsPSJub25lIj48cGF0aCBkPSJNLTgwIDc2MCBRNDQwIC0yMCAxNDIwIC0xMjAiIHN0cm9rZT0idXJsKCNhKSIgc3Ryb2tlLXdpZHRoPSIyMCIgb3BhY2l0eT0iLjQ1IiBmaWx0ZXI9InVybCgjYikiLz48cGF0aCBkPSJNLTgwIDc2MCBRNDQwIC0yMCAxNDIwIC0xMjAiIHN0cm9rZT0idXJsKCNhKSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48cGF0aCBkPSJNODAwIDEwMjAgUTE0MDAgOTEwIDE3MDAgNDgwIiBzdHJva2U9InVybCgjYSkiIHN0cm9rZS13aWR0aD0iMTYiIG9wYWNpdHk9Ii4zIiBmaWx0ZXI9InVybCgjYikiLz48cGF0aCBkPSJNODAwIDEwMjAgUTE0MDAgOTEwIDE3MDAgNDgwIiBzdHJva2U9InVybCgjYSkiIHN0cm9rZS13aWR0aD0iMS4yIi8+PC9nPjwvc3ZnPg==" alt aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-60">
+
+    <!-- Persistent Studio Navigation Rail -->
+    <aside class="w-[220px] shrink-0 min-h-[1024px] glass-sidebar border-r border-snow-white/10 flex flex-col justify-between p-lg relative z-10" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-2xl">
+        <div class="flex items-center gap-md px-sm pt-xs">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgMjgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik9wZW5TaGFyayBsb2dvIj4KICA8cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xNiAyMzMgQzEwNSAxNTUgMTkwIDExMSAyOTIgODYgQzI4NiA1NyAyNjkgMzIgMjQ5IDEyIEMzMzEgMzEgNDIzIDk2IDQ5NiAxNjAgQzQ2NiAxODggNDIwIDE5OCAzNzkgMTg1IEMzMzQgMTY5IDI4OSAxNzkgMjUyIDIwMCBDMjI0IDIxNyAyMDQgMjM3IDE4NyAyNTcgQzE5OSAyMjAgMjIxIDE5MSAyNTAgMTcwIEMxNjQgMTY1IDgzIDE5NSAxNiAyMzMgWiBNMzM5IDEwOSBDMzY4IDE0NyAzOTMgMTY0IDQ2MCAxNjAgQzQyMSAxNDIgMzgyIDEyMyAzMzkgMTA5IFoiLz4KPC9zdmc+Cg==" alt="OpenShark" class="w-3xl h-auto shrink-0">
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-text-primary leading-tight" data-design-text-token="title-md">OpenShark</span>
+            <span class="font-label text-label-sm text-text-secondary uppercase" data-design-text-token="label-sm">Mouse Studio</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-xs">
+          <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+            <i data-lucide="home" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Overview</span>
+          </a>
+          <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+            <i data-lucide="sun" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Light settings</span>
+          </a>
+          <a href="#" aria-current="page" class="glass-elevated rounded-md px-md py-sm flex items-center gap-md text-text-primary">
+            <i data-lucide="mouse" class="w-lg h-lg text-snow-white shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Button assignments</span>
+          </a>
+          <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+            <i data-lucide="layers" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Macros</span>
+          </a>
+          <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+            <i data-lucide="monitor" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Tray icon</span>
+          </a>
+          <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+            <i data-lucide="user" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Profiles</span>
+          </a>
+          <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+            <i data-lucide="cpu" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Device</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-md border-t border-snow-white/10 pt-lg">
+        <a href="#" class="rounded-md px-md py-sm flex items-center gap-md text-text-secondary hover:text-text-primary hover:bg-snow-white/5 transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-lg h-lg shrink-0" aria-hidden="true"></i>
+          <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+        </a>
+        <span class="px-md font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">v1.8.2 · Windows</span>
+      </div>
+    </aside>
+
+    <!-- Main Studio Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col p-2xl gap-xl relative z-10">
+      <header class="flex items-start justify-between gap-lg">
+        <div class="flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-secondary uppercase" data-design-text-token="label-sm">Attack Shark X11</span>
+          <h1 class="font-headline text-headline-lg text-text-primary" data-design-text-token="headline-lg">Button Assignments</h1>
+          <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Configure each mouse button&#39;s function</p>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <div class="glass-smoked rounded-full px-lg py-sm flex items-center gap-md">
+            <div class="flex items-center gap-xs">
+              <span class="w-sm h-sm rounded-full bg-normal inline-block" aria-hidden="true"></span>
+              <span class="font-label text-label-md text-text-primary" data-design-text-token="label-md">Connected</span>
+            </div>
+            <span class="text-snow-white/20" aria-hidden="true">|</span>
+            <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">74%</span>
+            <span class="text-snow-white/20" aria-hidden="true">|</span>
+            <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">2.4 GHz</span>
+          </div>
+
+          <button type="button" class="glass-smoked text-text-primary rounded-full px-lg py-sm flex items-center gap-sm font-label text-label-md">
+            <span data-design-text-token="label-md">Custom</span>
+            <i data-lucide="chevron-down" class="w-lg h-lg text-frost-silver" aria-hidden="true"></i>
+          </button>
+
+          <button type="button" aria-label="Open studio settings" class="glass-smoked text-text-primary rounded-full w-4xl h-4xl flex items-center justify-center">
+            <i data-lucide="settings" class="w-lg h-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-12 gap-2xl items-center flex-1">
+        <!-- Left Interactive Technical Schematic -->
+        <section class="col-span-6 relative flex flex-col items-center justify-center min-h-[540px]">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgNjAwIj48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9ImFtYmllbnQiPjxzdG9wIHN0b3AtY29sb3I9IiNDN0NERDQiIHN0b3Atb3BhY2l0eT0iLjIwIi8+PHN0b3Agb2Zmc2V0PSIuNjUiIHN0b3AtY29sb3I9IiM5QkEyQUMiIHN0b3Atb3BhY2l0eT0iLjA3Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjOUJBMkFDIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNGMUYzRjciLz48c3RvcCBvZmZzZXQ9Ii4zNSIgc3RvcC1jb2xvcj0iI0M3Q0RENCIgc3RvcC1vcGFjaXR5PSIuNTUiLz48c3RvcCBvZmZzZXQ9Ii42NSIgc3RvcC1jb2xvcj0iIzU5NjA2QiIgc3RvcC1vcGFjaXR5PSIuMTIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDN0NERDQiIHN0b3Atb3BhY2l0eT0iLjgiLz48L2xpbmVhckdyYWRpZW50PjxmaWx0ZXIgaWQ9Imdsb3ciIHg9Ii01MCUiIHk9Ii01MCUiIHdpZHRoPSIyMDAlIiBoZWlnaHQ9IjIwMCUiPjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjkiLz48L2ZpbHRlcj48ZmlsdGVyIGlkPSJuZWFyIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIyLjUiLz48L2ZpbHRlcj48cmFkaWFsR3JhZGllbnQgaWQ9ImZsb29yIj48c3RvcCBzdG9wLWNvbG9yPSIjRTBFNEVCIiBzdG9wLW9wYWNpdHk9Ii4zNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0UwRTRFQiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iMzAwIiBjeT0iMjkwIiByPSIyOTAiIGZpbGw9InVybCgjYW1iaWVudCkiLz48ZWxsaXBzZSBjeD0iMzAwIiBjeT0iMjkwIiByeD0iMjIzIiByeT0iMjQwIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjcmluZykiIHN0cm9rZS13aWR0aD0iMS40Ii8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNODggMjE2IEEyMjMgMjQwIDAgMCAxIDI1MCA1NiBNNTEwIDM3MCBBMjIzIDI0MCAwIDAgMSAzNTAgNTI0IiBzdHJva2U9IiNDN0NERDQiIHN0cm9rZS13aWR0aD0iMTMiIG9wYWNpdHk9Ii41IiBmaWx0ZXI9InVybCgjZ2xvdykiLz48cGF0aCBkPSJNODggMjE2IEEyMjMgMjQwIDAgMCAxIDI1MCA1NiBNNTEwIDM3MCBBMjIzIDI0MCAwIDAgMSAzNTAgNTI0IiBzdHJva2U9IiNFMEU0RUIiIHN0cm9rZS13aWR0aD0iNCIgb3BhY2l0eT0iLjY1IiBmaWx0ZXI9InVybCgjbmVhcikiLz48cGF0aCBkPSJNODggMjE2IEEyMjMgMjQwIDAgMCAxIDI1MCA1NiBNNTEwIDM3MCBBMjIzIDI0MCAwIDAgMSAzNTAgNTI0IiBzdHJva2U9InVybCgjcmluZykiIHN0cm9rZS13aWR0aD0iMS44Ii8+PC9nPjxlbGxpcHNlIGN4PSIzMDAiIGN5PSI1NTIiIHJ4PSIxNzUiIHJ5PSIyMiIgZmlsbD0idXJsKCNmbG9vcikiLz48L3N2Zz4=" alt aria-hidden="true" class="absolute inset-0 w-full h-full object-contain pointer-events-none opacity-80">
+
+          <!-- Middle Click Callout -->
+          <button type="button" class="glass-lavender rounded-full px-xl py-xs font-label text-label-md text-text-primary relative z-20 mb-lg">
+            <span data-design-text-token="label-md">Middle Click</span>
+          </button>
+
+          <div class="relative flex items-center justify-center w-full">
+            <!-- Left Side Callouts -->
+            <div class="flex flex-col gap-3xl items-end pr-xl relative z-20">
+              <button type="button" class="glass-smoked rounded-full px-lg py-xs font-label text-label-md text-text-primary hover:border-snow-white/30">
+                <span data-design-text-token="label-md">Left Click</span>
+              </button>
+              <button type="button" class="glass-smoked rounded-full px-lg py-xs font-label text-label-md text-text-primary hover:border-snow-white/30 mt-2xl">
+                <span data-design-text-token="label-md">Forward</span>
+              </button>
+              <button type="button" class="glass-smoked rounded-full px-lg py-xs font-label text-label-md text-text-primary hover:border-snow-white/30">
+                <span data-design-text-token="label-md">Back</span>
+              </button>
+            </div>
+
+            <!-- Inline Editable X11 Vector Schematic -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="140 -8 320 616" class="w-[220px] h-auto relative z-10 drop-shadow-[0_0_20px_rgba(224,228,235,0.18)]" fill="none" stroke="#E0E4EB" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+              <title>Attack Shark X11 interactive button schematic</title>
+              <path id="shell" d="M165 44 Q154 49 154 82 L157 205 Q160 276 155 340 Q146 412 151 461 C159 546 216 598 300 599 C384 598 441 546 448 461 Q453 412 445 340 Q438 276 443 205 L446 82 Q446 49 435 44 L323 2 L323 29 Q300 22 277 29 L277 2 Z" fill="rgba(16,19,25,0.45)"></path>
+              <path id="left-click" fill="rgba(224,228,235,0.05)" d="M165 44 L274 1 Q278 -1 278 4 L278 156 Q278 174 299 175 L299 287 H190 Q169 287 167 263 Q160 155 165 44 Z"></path>
+              <path id="right-click" fill="rgba(224,228,235,0.05)" d="M435 44 L326 1 Q322 -1 322 4 L322 156 Q322 174 301 175 L301 287 H410 Q431 287 433 263 Q440 155 435 44 Z"></path>
+              <path id="wheel-recess" d="M278 29 Q300 22 322 29 L322 155 Q322 174 300 175 Q278 174 278 155 Z" stroke-opacity=".55"></path>
+              <!-- Selected Middle Click / Scroll Wheel Highlight -->
+              <g id="scroll-wheel" stroke="#B9A5F5">
+                <rect x="283" y="80" width="34" height="91" rx="8" fill="rgba(185,165,245,0.35)"></rect>
+                <path stroke-width="1.6" d="M287 87H313 M287 94H313 M287 101H313 M287 108H313 M287 115H313 M287 122H313 M287 129H313 M287 136H313 M287 143H313 M287 150H313 M287 157H313 M287 164H313"></path>
+              </g>
+              <path id="side-button-forward" fill="rgba(224,228,235,0.12)" d="M157 202 Q153 205 153 214 L154 272 Q154 279 160 282 L161 217 Q160 207 157 202Z"></path>
+              <path id="side-button-back" fill="rgba(224,228,235,0.12)" d="M159 292 Q153 294 153 307 L152 357 Q153 368 160 376 L162 304 Q162 296 159 292Z"></path>
+              <rect id="status-led" x="290" y="302" width="20" height="6" rx="3" fill="#E0E4EB" stroke="none"></rect>
+            </svg>
+
+            <!-- Right Side Callout -->
+            <div class="flex flex-col items-start pl-xl relative z-20 -mt-4xl">
+              <button type="button" class="glass-smoked rounded-full px-lg py-xs font-label text-label-md text-text-primary hover:border-snow-white/30">
+                <span data-design-text-token="label-md">Right Click</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Assignment Inspector & List -->
+        <section class="col-span-6 flex flex-col gap-lg">
+          <!-- Selected Button Inspector -->
+          <article class="glass-smoked rounded-lg p-2xl flex flex-col gap-lg">
+            <header class="flex items-center justify-between">
+              <div class="flex items-center gap-md">
+                <div class="glass-recessed rounded-full w-4xl h-4xl flex items-center justify-center text-snow-white">
+                  <i data-lucide="mouse" class="w-xl h-xl" aria-hidden="true"></i>
+                </div>
+                <div>
+                  <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Middle Click</h2>
+                  <p class="font-label text-label-sm text-text-secondary uppercase" data-design-text-token="label-sm">Scroll wheel / Button 3</p>
+                </div>
+              </div>
+              <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgMjgwIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9Ik9wZW5TaGFyayBsb2dvIj4KICA8cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xNiAyMzMgQzEwNSAxNTUgMTkwIDExMSAyOTIgODYgQzI4NiA1NyAyNjkgMzIgMjQ5IDEyIEMzMzEgMzEgNDIzIDk2IDQ5NiAxNjAgQzQ2NiAxODggNDIwIDE5OCAzNzkgMTg1IEMzMzQgMTY5IDI4OSAxNzkgMjUyIDIwMCBDMjI0IDIxNyAyMDQgMjM3IDE4NyAyNTcgQzE5OSAyMjAgMjIxIDE5MSAyNTAgMTcwIEMxNjQgMTY1IDgzIDE5NSAxNiAyMzMgWiBNMzM5IDEwOSBDMzY4IDE0NyAzOTMgMTY0IDQ2MCAxNjAgQzQyMSAxNDIgMzgyIDEyMyAzMzkgMTA5IFoiLz4KPC9zdmc+Cg==" alt aria-hidden="true" class="w-2xl h-auto opacity-30">
+            </header>
+
+            <div class="flex flex-col gap-sm">
+              <span class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">Assigned action</span>
+              <button type="button" class="glass-recessed rounded-md px-lg py-md flex items-center justify-between text-text-primary w-full">
+                <div class="flex items-center gap-sm">
+                  <i data-lucide="mouse-pointer" class="w-lg h-lg text-frost-silver" aria-hidden="true"></i>
+                  <span class="font-body text-body-md" data-design-text-token="body-md">Middle Click</span>
+                </div>
+                <i data-lucide="chevron-down" class="w-lg h-lg text-frost-silver" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-5 gap-sm">
+              <button type="button" aria-pressed="true" class="glass-lavender rounded-md py-sm px-xs flex items-center justify-center gap-xs text-text-primary">
+                <i data-lucide="mouse" class="w-md h-md text-lavender-highlight" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Mouse</span>
+              </button>
+              <button type="button" class="glass-recessed rounded-md py-sm px-xs flex items-center justify-center gap-xs text-text-secondary hover:text-text-primary">
+                <i data-lucide="keyboard" class="w-md h-md" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Keyboard</span>
+              </button>
+              <button type="button" class="glass-recessed rounded-md py-sm px-xs flex items-center justify-center gap-xs text-text-secondary hover:text-text-primary">
+                <i data-lucide="play" class="w-md h-md" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Media</span>
+              </button>
+              <button type="button" class="glass-recessed rounded-md py-sm px-xs flex items-center justify-center gap-xs text-text-secondary hover:text-text-primary">
+                <i data-lucide="crosshair" class="w-md h-md" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">DPI</span>
+              </button>
+              <button type="button" class="glass-recessed rounded-md py-sm px-xs flex items-center justify-center gap-xs text-text-secondary hover:text-text-primary">
+                <i data-lucide="ban" class="w-md h-md" aria-hidden="true"></i>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Disabled</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Button Assignment List -->
+          <article class="glass-smoked rounded-lg p-2xl flex flex-col gap-md">
+            <header class="flex items-center gap-sm mb-xs">
+              <i data-lucide="layers" class="w-lg h-lg text-snow-white" aria-hidden="true"></i>
+              <h2 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Button Assignment List</h2>
+            </header>
+
+            <div class="flex flex-col gap-sm">
+              <div class="glass-recessed rounded-md px-lg py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Left Click</span>
+                <button type="button" class="glass-recessed rounded-sm px-md py-xs flex items-center gap-lg text-text-secondary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Left Click</span>
+                  <i data-lucide="chevron-down" class="w-md h-md" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="glass-recessed rounded-md px-lg py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Right Click</span>
+                <button type="button" class="glass-recessed rounded-sm px-md py-xs flex items-center gap-lg text-text-secondary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Right Click</span>
+                  <i data-lucide="chevron-down" class="w-md h-md" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="glass-lavender rounded-md px-lg py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-text-primary font-medium" data-design-text-token="body-md">Middle Click</span>
+                <button type="button" class="glass-recessed rounded-sm px-md py-xs flex items-center gap-lg text-text-primary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Middle Click</span>
+                  <i data-lucide="chevron-down" class="w-md h-md" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="glass-recessed rounded-md px-lg py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Forward</span>
+                <button type="button" class="glass-recessed rounded-sm px-md py-xs flex items-center gap-lg text-text-secondary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Forward</span>
+                  <i data-lucide="chevron-down" class="w-md h-md" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="glass-recessed rounded-md px-lg py-sm flex items-center justify-between">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Back</span>
+                <button type="button" class="glass-recessed rounded-sm px-md py-xs flex items-center gap-lg text-text-secondary">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Back</span>
+                  <i data-lucide="chevron-down" class="w-md h-md" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

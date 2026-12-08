@@ -1,15 +1,32 @@
 [package]
-name = "openshark"
-version = "0.1.1"
+name = "attackshark-x11-windows"
+version = "2.0.0"
 edition = "2024"
+description = "Windows configurator for the Attack Shark X11 mouse"
 
 [dependencies]
 anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 hidapi = "2"
-tray-icon = "0.19"
-tao = "0.30"
+gpui-kit = "=0.12.0"
+gpui-tray = { version = "=0.3.0", default-features = false, features = ["gpui-kit", "menu-state"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smol = "2"
+raw-window-handle = "0.6"
 auto-launch = "0.6.0"
 resvg = "0.47"
 
+[features]
+ui-tests = ["gpui-kit/test-support"]
+
 [build-dependencies]
 winresource = "0.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Threading", "Win32_Devices_HumanInterfaceDevice", "Win32_Storage_FileSystem", "Win32_Security"] }
+
+
+
+[patch.crates-io]
+gpui-tray = { path = "vendor/gpui-tray" }

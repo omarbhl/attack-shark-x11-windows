@@ -1,0 +1,13 @@
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" viewBox="140 -8 320 616" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
+<ns0:title>Attack Shark X11 top view — button mapping</ns0:title>
+<ns0:g id="mouse-body">
+<ns0:path id="shell" fill="#252A32" d="M165 44 Q154 49 154 82 L157 205 Q160 276 155 340 Q146 412 151 461 C159 546 216 598 300 599 C384 598 441 546 448 461 Q453 412 445 340 Q438 276 443 205 L446 82 Q446 49 435 44 L323 2 L323 29 Q300 22 277 29 L277 2 Z" />
+<ns0:path id="left-click" fill="#B9A5F5" fill-opacity=".24" d="M165 44 L274 1 Q278 -1 278 4 L278 156 Q278 174 299 175 L299 287 H190 Q169 287 167 263 Q160 155 165 44 Z" stroke="#B9A5F5" />
+<ns0:path id="right-click" fill="#FFFFFF" fill-opacity="0.035" d="M435 44 L326 1 Q322 -1 322 4 L322 156 Q322 174 301 175 L301 287 H410 Q431 287 433 263 Q440 155 435 44 Z" />
+<ns0:path id="wheel-recess" d="M278 29 Q300 22 322 29 L322 155 Q322 174 300 175 Q278 174 278 155 Z" stroke-opacity=".55" />
+<ns0:g id="scroll-wheel"><ns0:rect x="283" y="80" width="34" height="91" rx="8" fill="#FFFFFF" fill-opacity=".08" />
+<ns0:path stroke-width="1.6" d="M287 87H313 M287 94H313 M287 101H313 M287 108H313 M287 115H313 M287 122H313 M287 129H313 M287 136H313 M287 143H313 M287 150H313 M287 157H313 M287 164H313" /></ns0:g>
+<ns0:path id="side-button-forward" fill="#FFFFFF" fill-opacity=".08" d="M157 202 Q153 205 153 214 L154 272 Q154 279 160 282 L161 217 Q160 207 157 202Z" />
+<ns0:path id="side-button-back" fill="#FFFFFF" fill-opacity=".08" d="M159 292 Q153 294 153 307 L152 357 Q153 368 160 376 L162 304 Q162 296 159 292Z" />
+<ns0:rect id="status-led" x="290" y="302" width="20" height="6" rx="3" fill="#FFFFFF" stroke="none" />
+</ns0:g></ns0:svg>

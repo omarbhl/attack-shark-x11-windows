@@ -1,242 +1,99 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-
+#[cfg(test)]
+mod backend_tests;
+mod device;
+mod diagnostics;
 mod icon;
-mod mouse;
+mod model;
+mod platform;
+mod profiles;
+mod protocol;
+mod settings_read;
+#[cfg(test)]
+mod tests;
+mod tray;
+mod tray_popup;
+mod ui;
+use gpui_kit::*;
+use std::borrow::Cow;
+struct Assets;
+impl AssetSource for Assets {
+    fn load(&self, path: &str) -> anyhow::Result<Option<Cow<'static, [u8]>>> {
+        match path {
+            "attackshark-x11-windows-white.svg" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../assets/attackshark-x11-windows-white.svg"
+            )))),
+            "mouse/white-side-transparent.png" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../assets/mouse/white-side-transparent.png"
+            )))),
+            "mouse/black-side-transparent.png" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../assets/mouse/black-side-transparent.png"
+            )))),
 
-use std::{
-    env,
-    path::PathBuf,
-    time::{Duration, Instant},
-};
-
-use anyhow::Result;
-use auto_launch::{AutoLaunch, WindowsEnableMode};
-use mouse::{ConnectionMode, MouseController, MouseStatus};
-use tao::event::{Event, StartCause};
-use tao::event_loop::{ControlFlow, EventLoop};
-use tray_icon::{
-    menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem},
-    TrayIcon, TrayIconBuilder,
-};
-
-const REFRESH_INTERVAL: Duration = Duration::from_secs(5);
-
-struct TrayMenu {
-    mouse_name: MenuItem,
-    battery: MenuItem,
-    dpi: MenuItem,
-    autorun: CheckMenuItem,
-    settings: MenuItem,
-    exit: MenuItem,
-}
-
-impl TrayMenu {
-    fn new(autorun_enabled: bool) -> Result<Self> {
-        Ok(Self {
-            mouse_name: MenuItem::new("Mouse: scanning...", false, None),
-            battery: MenuItem::new("Battery: scanning...", false, None),
-            dpi: MenuItem::new("DPI: scanning...", true, None),
-            autorun: CheckMenuItem::new("Autorun on boot", true, autorun_enabled, None),
-            settings: MenuItem::new("Settings (soon)", false, None),
-            exit: MenuItem::new("Exit", true, None),
-        })
+            "mouse/white-cropped.png" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../assets/mouse/white-cropped.png"
+            )))),
+            "mouse/black-cropped.png" => Ok(Some(Cow::Borrowed(include_bytes!(
+                "../assets/mouse/black-cropped.png"
+            )))),
+            _ => match ui::theme::asset(path) {
+                Some(bytes) => Ok(Some(Cow::Owned(bytes))),
+                None => assets::Assets.load(path),
+            },
+        }
     }
-
-    fn build_menu(&self) -> Result<Menu> {
-        let menu = Menu::new();
-        menu.append(&self.mouse_name)?;
-        menu.append(&self.battery)?;
-        menu.append(&self.dpi)?;
-        menu.append(&PredefinedMenuItem::separator())?;
-        menu.append(&self.autorun)?;
-        menu.append(&self.settings)?;
-        menu.append(&PredefinedMenuItem::separator())?;
-        menu.append(&self.exit)?;
-        Ok(menu)
+    fn list(&self, path: &str) -> anyhow::Result<Vec<SharedString>> {
+        assets::Assets.list(path)
     }
 }
-
-fn main() -> Result<()> {
-    let auto_launch = create_autorun()?;
-    let autorun_enabled = auto_launch.is_enabled().unwrap_or(false);
-    if autorun_enabled {
-        if let Err(error) = auto_launch.enable() {
-            eprintln!("Failed to refresh autorun entry: {error}");
-        }
+fn main() -> anyhow::Result<()> {
+    let logging_error = diagnostics::init().err().map(|e| e.to_string());
+    let result = run(logging_error);
+    match &result {
+        Ok(()) => diagnostics::event("SESSION", "Process exited normally"),
+        Err(e) => diagnostics::event("FATAL", format!("{e:#}")),
     }
-
-    let event_loop = EventLoop::new();
-    let menu_items = TrayMenu::new(autorun_enabled)?;
-    let menu = menu_items.build_menu()?;
-    let exit_id = menu_items.exit.id().clone();
-    let dpi_id = menu_items.dpi.id().clone();
-    let autorun_id = menu_items.autorun.id().clone();
-    let mut mouse = MouseController::new()?;
-    let mut latest_status = mouse.refresh();
-    let mut next_refresh = Instant::now() + REFRESH_INTERVAL;
-    let mut tray: Option<TrayIcon> = None;
-
-    event_loop.run(move |event, _, control_flow| {
-        *control_flow = ControlFlow::WaitUntil(next_refresh);
-
-        match event {
-            Event::NewEvents(StartCause::Init) if tray.is_none() => {
-                match TrayIconBuilder::new()
-                    .with_tooltip(tooltip(&latest_status))
-                    .with_menu(Box::new(menu.clone()))
-                    .with_menu_on_left_click(true)
-                    .with_icon(icon::tray_icon(&latest_status).expect("failed to build tray icon"))
-                    .build()
-                {
-                    Ok(created_tray) => {
-                        tray = Some(created_tray);
-                        apply_status(&menu_items, tray.as_ref(), &latest_status);
-                    }
-                    Err(error) => {
-                        eprintln!("Failed to create tray icon: {error}");
-                        *control_flow = ControlFlow::Exit;
-                    }
-                }
-            }
-            Event::NewEvents(StartCause::ResumeTimeReached { .. }) => {
-                latest_status = mouse.refresh();
-                apply_status(&menu_items, tray.as_ref(), &latest_status);
-                next_refresh = Instant::now() + REFRESH_INTERVAL;
-                *control_flow = ControlFlow::WaitUntil(next_refresh);
-            }
-            _ => {}
-        }
-
-        while let Ok(menu_event) = MenuEvent::receiver().try_recv() {
-            let id = menu_event.id;
-
-            if id == exit_id {
-                *control_flow = ControlFlow::Exit;
-                return;
-            }
-
-            if id == dpi_id {
-                match mouse.cycle_dpi() {
-                    Ok(dpi) => latest_status.dpi = dpi,
-                    Err(error) => eprintln!("Failed to cycle DPI: {error}"),
-                }
-
-                latest_status = mouse.refresh();
-                apply_status(&menu_items, tray.as_ref(), &latest_status);
-                next_refresh = Instant::now() + REFRESH_INTERVAL;
-                *control_flow = ControlFlow::WaitUntil(next_refresh);
-                continue;
-            }
-
-            if id == autorun_id {
-                if menu_items.autorun.is_checked() {
-                    if let Err(error) = auto_launch.enable() {
-                        eprintln!("Failed to enable autorun: {error}");
-                        menu_items.autorun.set_checked(false);
-                    }
-                } else if let Err(error) = auto_launch.disable() {
-                    eprintln!("Failed to disable autorun: {error}");
-                    menu_items.autorun.set_checked(true);
-                }
-            }
-        }
-    });
+    result
 }
-
-fn apply_status(menu: &TrayMenu, tray: Option<&TrayIcon>, status: &MouseStatus) {
-    menu.mouse_name.set_text(format!("Mouse: {}", status.name));
-    menu.battery.set_text(battery_label(status));
-    menu.dpi.set_text(if status.available {
-        format!("DPI: {} (click to cycle)", status.dpi)
-    } else {
-        "DPI: unavailable".to_string()
-    });
-    menu.dpi.set_enabled(status.available);
-    menu.settings.set_text("Settings (soon)");
-    menu.settings.set_enabled(false);
-
-    if let Some(tray) = tray {
-        if let Err(error) = tray.set_tooltip(Some(tooltip(status))) {
-            eprintln!("Failed to update tray tooltip: {error}");
-        }
-
-        match icon::tray_icon(status) {
-            Ok(icon) => {
-                if let Err(error) = tray.set_icon(Some(icon)) {
-                    eprintln!("Failed to update tray icon: {error}");
-                }
-            }
-            Err(error) => eprintln!("Failed to build battery icon: {error}"),
-        }
-    }
-}
-
-fn battery_label(status: &MouseStatus) -> String {
-    if status.connection_mode == Some(ConnectionMode::Wired) {
-        return "Battery: Wired".to_string();
-    }
-
-    if status.docked {
-        return "Battery: Docked".to_string();
-    }
-
-    let Some(percent) = status.battery else {
-        return "Battery: Unknown".to_string();
+fn run(logging_error: Option<String>) -> anyhow::Result<()> {
+    let Some(instance) = platform::single_instance()? else {
+        diagnostics::event("APP", "Second launch: activating existing instance");
+        return Ok(());
     };
-
-    let freshness = battery_freshness(status.battery_last_seen);
-
-    match (status.remaining_hours, freshness) {
-        (Some(hours), Some(freshness)) => {
-            format!("Battery: {percent}% ({hours:.0}h remaining, {freshness})")
-        }
-        (Some(hours), None) => format!("Battery: {percent}% ({hours:.0}h remaining)"),
-        (None, Some(freshness)) => format!("Battery: {percent}% ({freshness})"),
-        (None, None) => format!("Battery: {percent}%"),
+    if let Err(error) = platform::migrate_legacy_autorun() {
+        diagnostics::event("ERROR", format!("Legacy startup migration: {error}"));
     }
-}
-
-fn tooltip(status: &MouseStatus) -> String {
-    format!("OpenShark\n{}\n{}", status.name, battery_label(status))
-}
-
-fn battery_freshness(last_seen: Option<Instant>) -> Option<String> {
-    let last_seen = last_seen?;
-    let elapsed = last_seen.elapsed();
-
-    if elapsed.as_secs() < 5 {
-        Some("fresh".to_string())
-    } else if elapsed.as_secs() < 60 {
-        Some(format!("last update {}s ago", elapsed.as_secs()))
-    } else {
-        Some(format!("last update {}m ago", elapsed.as_secs() / 60))
+    if std::env::args().any(|s| s == "--hardware-test" || s == "--verify-dpi") {
+        anyhow::bail!(
+            "Legacy hardware-test commands are retired. Use docs/implementation-status.md for manual acceptance."
+        );
     }
-}
-
-fn create_autorun() -> Result<AutoLaunch> {
-    let app_path = preferred_autorun_path()?;
-    let app_path = app_path.to_string_lossy().into_owned();
-    Ok(AutoLaunch::new(
-        "OpenShark",
-        &app_path,
-        WindowsEnableMode::CurrentUser,
-        &[] as &[&str],
-    ))
-}
-
-fn preferred_autorun_path() -> Result<PathBuf> {
-    let current_exe = env::current_exe()?;
-
-    if cfg!(debug_assertions) {
-        if let Some(release_exe) = current_exe
-            .parent()
-            .and_then(|dir| dir.parent())
-            .map(|target_dir| target_dir.join("release").join("openshark.exe"))
-            .filter(|candidate| candidate.exists())
-        {
-            return Ok(release_exe);
-        }
-    }
-
-    Ok(current_exe)
+    let hidden = std::env::args().any(|v| v == "--minimized");
+    diagnostics::event(
+        "APP",
+        format!("Startup minimized={hidden} logging_error={logging_error:?}"),
+    );
+    application()
+        .with_assets(Assets)
+        .with_quit_mode(QuitMode::Explicit)
+        .run(move |cx| {
+            cx.set_app_identity("org.attacksharkx11.windows", "AttackShark X11 Windows");
+            let mut model = model::Model::new();
+            if let Some(error) = &logging_error {
+                model.message = format!("File logging unavailable: {error}");
+            }
+            let tray_ready = match tray::install(model, instance, cx) {
+                Ok(()) => true,
+                Err(error) => {
+                    diagnostics::event("ERROR", format!("Tray initialization: {error:#}"));
+                    cx.global_mut::<tray::Runtime>().model.message =
+                        format!("Tray unavailable: {error}. Keep this window open.");
+                    false
+                }
+            };
+            if !hidden || !tray_ready {
+                tray::show_window(cx);
+            }
+        });
+    Ok(())
 }
