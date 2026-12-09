@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Known issues and hardware testing status
+    url: https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/docs/known-issues.md
+    about: Check unresolved communication issues and untested features before reporting a problem.
