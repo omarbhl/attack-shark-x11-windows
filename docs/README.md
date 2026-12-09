@@ -2,6 +2,8 @@
 
 Current application: **AttackShark X11 Windows 2.0.0**. Implemented behavior and physical acceptance are separate.
 
+These documents describe the [`dev` branch](https://github.com/omarbhl/attack-shark-x11-windows/tree/dev), not the older v0.1.1 public download. Macros and onboard profile selection are hardware-untested.
+
 | Document | Owns |
 | --- | --- |
 | [Usage](usage.md) | Running, pages, tray controls, storage and recovery |
@@ -10,6 +12,7 @@ Current application: **AttackShark X11 Windows 2.0.0**. Implemented behavior and
 | [Architecture](architecture.md) | Modules, model, worker and window lifetime |
 | [Visual system](visual-theme.md) | Current Lunar Glass implementation and user-requested overrides |
 | [Testing](testing.md) | Software commands, safe boundaries and hardware acceptance |
+| [v2 preview release notes](release-notes/v2.0.0.md) | Prepared, unreleased notes with hardware-untested features and known issues |
 | [Assignment/macro test guide](testing/assignments-macros.md) | Explicit read/write/readback/restore commands and manual playback checks |
 | [USB assignment/macro session](history/assignment-macro-session-2026-12-06.md) | Current physical failures, verified recovery and remaining acceptance work |
 | [Implementation status](implementation-status.md) | User-owned manual checklist, grouped by current feature |

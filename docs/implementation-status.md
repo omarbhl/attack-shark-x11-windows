@@ -2,6 +2,8 @@
 
 Current application: **2.0.0**. All manual boxes are user-owned and intentionally unchecked. The latest full software suite passed **126 tests** without physical HID access; that is not all-feature hardware acceptance. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
 
+**Macros and onboard profile selection are untested on hardware.** Macro read attempts failed validation; physical upload/playback and switching between onboard banks remain unverified. Keep their acceptance boxes unchecked.
+
 ## Automatic synchronization
 
 - [ ] Startup loads local settings without writing them to the mouse.

@@ -2,6 +2,8 @@
 
 Status: implemented; manual acceptance pending. UI: dedicated Button assignments and Macros sidebar pages. Implementation: `src/ui/pages/buttons.rs` (mapping), `src/ui/pages/macros.rs` and `src/ui/macro_editor.rs` (macros), `Config::buttons_report`, `Macro::reports`, `src/settings_read.rs`, serialized jobs in `src/device.rs`.
 
+**Hardware status: macro uploads/playback are untested.** USB macro reads were attempted and failed validation; no macro writes, bindings or playback were tested in that session. Editor/encoding software checks do not establish firmware acceptance.
+
 ## Button assignments
 
 The interactive diagram and primary list expose the five programmable left, right, middle, forward and back buttons. The additional firmware-slot selector retains DPI and scroll up/down alongside these buttons. Their zero-based storage slots are `0,1,2,5,6,7,16,17`. Report `08` contains all 18 three-byte slots, including the remaining unknown/reserved slots. Slot offsets are `3+3*index`; bytes 57–58 hold the big-endian sum of bytes 3–56. Report length is 59. Ordinary DPI/lighting/polling edits do not send this report.

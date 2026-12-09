@@ -27,3 +27,5 @@ Version 1.9.0 adopts the user-supplied Lunar Glass design references. `ui/lunar-
 Segmented battery icons were supplied in openshark-segmented-battery-icons.zip on 2026-12-06. The four SVGs in ui/battery/ are byte-identical copies; no separate license statement was supplied. Display ranges follow the accompanying legend. Existing taskbar icon assets remain unchanged.
 
 The v2 project name is `attackshark-x11-windows`. The retained shark emblem was originally supplied as `openshark-white.svg`; its artwork is unchanged under the new asset filename.
+
+Repository presentation assets live in `docs/images/`: a charcoal rendering of the unchanged shark path, an approved AI-generated tray/taskbar illustration, and an editable SVG/PNG social card. The illustration is labeled separately from native fixture screenshots. See `docs/images/SOURCES.md` for provenance.

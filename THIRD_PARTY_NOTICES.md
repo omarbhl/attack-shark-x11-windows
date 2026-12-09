@@ -10,7 +10,9 @@ Earlier AttackShark X11 Windows versions adapted PAW3311 lookup data, profile pr
 
 The source product photographs in `assets/mouse` are published by Attack Shark. The app embeds cropped transparent white/black mouse derivatives. URLs and image-rights status are in `assets/mouse/SOURCES.md`, included as `licenses/IMAGE_SOURCES.md` in portable releases. No open-source license or redistribution permission for these photographs has been verified; code licenses do not grant photograph rights.
 
-GPUI Kit, GPUI and gpui-tray use Apache-2.0. Other dependencies retain their own licenses; identities and versions are recorded in Cargo.lock. This notice does not establish a project-wide license for original AttackShark X11 Windows work.
+Original AttackShark X11 Windows code is licensed under the root [MIT License](LICENSE). Third-party and adapted material retains the licenses and attribution described here; the root license does not replace those terms or grant rights to product photographs.
+
+GPUI Kit, GPUI and gpui-tray use Apache-2.0. Other dependencies retain their own licenses; identities and versions are recorded in Cargo.lock.
 
 ## gpui-tray 0.3.0 local Windows patch
 

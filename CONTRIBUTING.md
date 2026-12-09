@@ -4,6 +4,8 @@ Read [the README](README.md), [documentation map](docs/README.md) and [known iss
 
 ## Development
 
+Development targets the `dev` branch. The default branch also carries repository presentation and documentation; its older application code is not the v2 implementation described in these docs. Use `git switch dev` before following the v2 build/test instructions.
+
 Install Rust MSVC, Visual Studio C++ Build Tools with a Windows SDK, and CMake. Then run:
 
 ```powershell
@@ -26,4 +28,4 @@ Commit source, tests/reference fixtures, required assets/fonts, provenance/licen
 
 `./scripts/cleanup-local.ps1` removes obsolete local builds and UI scratch files. Its default retains `target/release/attackshark-x11-windows.exe` and debug symbols; pass `-CurrentExecutable` to keep a different local build. Source, screenshots, hardware evidence and dependency caches are preserved. The removal record is local at `artifacts/cleanup-latest.json`.
 
-Nothing in these instructions selects a project-wide license. Preserve [third-party notices](THIRD_PARTY_NOTICES.md) and asset provenance.
+Original code is licensed under [MIT](LICENSE). Preserve [third-party notices](THIRD_PARTY_NOTICES.md), upstream licenses and asset provenance. Use the bug-report form with connection type, version, reproduction steps and a relevant log excerpt; remove personal information from logs before posting them.

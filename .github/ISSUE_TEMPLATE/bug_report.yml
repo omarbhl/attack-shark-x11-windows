@@ -1,0 +1,69 @@
+name: Bug report
+description: Report a reproducible app or mouse communication problem.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the README's testing status first. v2 macros and onboard profile selection are hardware-untested. A successful ACK alone does not prove a setting applied.
+  - type: input
+    id: version
+    attributes:
+      label: App version and source
+      description: Include the release version, or the dev commit if built from source.
+      placeholder: v0.1.1 release / v2.0.0 dev at commit ...
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2, x64
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Mouse connection
+      options:
+        - USB cable
+        - 2.4 GHz receiver
+        - Both cable and receiver connected
+        - Mouse disconnected / UI-only issue
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Change ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exact message and whether readback, reconnect or waking the mouse changes the result.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or diagnostic marker
+      description: Attach a short relevant excerpt from Device diagnostics. Remove usernames, personal paths and unrelated information before posting. If no logs are available, say so.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or additional context

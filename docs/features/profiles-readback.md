@@ -2,6 +2,8 @@
 
 Status: implemented; manual acceptance pending. UI: profile menus, Profiles and Device. Implementation: `src/profiles.rs`, `src/ui/controls.rs`, `src/ui/pages/profiles.rs`, `src/device.rs`, `src/settings_read.rs`.
 
+**Hardware status: onboard profile selection is untested.** Switching/readback across banks, count changes and initialization have not been physically verified. A successful read of the already active bank is not a switching test. Local saved configurations are a separate feature.
+
 ## Local configurations
 
 AttackShark X11 Windows's three existing presets and named saved configurations live on this PC. They are application conveniences, not device-bank readback or upstream driver presets. Loading one updates the form and automatically queues changed groups. Saving/replacing/deleting a local profile writes the local settings file; it is not an onboard profile erase. Replacement/deletion have explicit cancel choices. Existing profile-name validation and atomic storage remain in use.
