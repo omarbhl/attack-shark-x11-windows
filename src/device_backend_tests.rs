@@ -39,6 +39,7 @@ struct Fake {
     verified: Cell<bool>,
     verifications: Cell<usize>,
     verify_on: usize,
+    wrong_slot: bool,
 }
 
 #[test]
@@ -182,6 +183,7 @@ impl Fake {
             verified: Cell::new(false),
             verifications: Cell::new(0),
             verify_on: 0,
+            wrong_slot: false,
         }
     }
     fn respond(&self, p: &[u8]) {
@@ -347,9 +349,48 @@ fn read_cancellation_does_not_reopen_or_retry() {
     assert_eq!(io.recoveries.get(), 0);
     assert!(io.writes.borrow().is_empty());
 }
+#[test]
+fn wrong_slot_stops_replay_and_rejects_stale_batches() {
+    let controller = Controller::new();
+    let shared = &controller.worker.shared;
+    let mut io = Fake::new();
+    io.wrong_slot = true;
+    let stop = AtomicBool::new(false);
+    let report = Config::default().dpi_report();
+    assert!(
+        send(&io, &report, shared, &stop, 13)
+            .unwrap_err()
+            .is::<crate::settings_read::WrongSlot>()
+    );
+    assert_eq!(io.recoveries.get(), 0);
+    assert_eq!(io.writes.borrow().len(), 1);
+    incoming(shared, Input::Profile(2));
+    assert!(send(&io, &report, shared, &stop, 14).is_err());
+    assert_eq!(io.writes.borrow().len(), 1);
+}
+#[test]
+fn decoding_errors_do_not_restart_the_transport() {
+    let controller = Controller::new();
+    let io = Fake::new();
+    let result = read_with_recovery(
+        &io,
+        &controller.worker.shared,
+        &AtomicBool::new(false),
+        || {
+            Err::<(), _>(
+                anyhow::anyhow!("bad encoding").context(crate::settings_read::InvalidSettings),
+            )
+        },
+    );
+    assert!(result.is_err());
+    assert_eq!(io.recoveries.get(), 0);
+}
 impl CommandIo for Fake {
     fn verify_setting(&self, _: &[u8]) -> anyhow::Result<bool> {
         self.verifications.set(self.verifications.get() + 1);
+        if self.wrong_slot {
+            return Err(crate::settings_read::WrongSlot(2, 1).into());
+        }
         Ok(self.verified.get() || self.verifications.get() == self.verify_on)
     }
     fn recover(&self) -> anyhow::Result<()> {

@@ -21,11 +21,14 @@ Click the Overview mouse picture to choose white or black artwork; the popup fol
 
 ## Macro Studio
 
-Create or select a macro in the searchable library. Record captures keyboard input while the editor is focused; Stop validates and commits the draft. Changing page or macro discards an uncommitted recording. Mouse events can be inserted manually using named mouse-button usages.
+1. Choose **New macro**, then **No repeat**, **Repeat while held**, **Toggle**, or **Sequence**. For a fixed number of runs, use **No repeat** and set **Runs**.
+2. Use **Record** for keyboard input or **+** to insert mouse clicks and keys. Select a timeline event to edit its key, direction or delay. A press needs a matching release in the same phase.
+3. For a sequence, edit **On press**, **While held** and **On release** separately. A standard delay overrides individual timings without deleting them.
+4. Use **Save** to return to the library. Assign the macro from the editor or **Button assignments**. Keep the app running in the tray for Windows playback, including sequences and standard delays.
 
-Select an action to edit its key/button, press/release type and delay. Insert adds before/after selection; with no selection it appends. Row tools move, duplicate, delete or clear actions. The footer exposes the supported playback mode, fixed-loop count and actual encoded byte capacity. Advanced contains macro ID, raw HID code, indicator color and read-by-ID controls.
+For a repeating click, choose **Repeat while held**, add one left-click pair and select a click rate. Assign it to **Back** using Windows playback. Release Back to stop.
 
-Undo/Redo apply to macro library/sequence edits during the current UI session. A device read/profile replacement invalidates old history. Delete locally does not erase onboard macro data or rewrite existing bindings. Assign to button explicitly changes one mouse-button mapping to the selected macro. Host Test playback and execution speed are not implemented. See the [macro contract](features/buttons-macros.md) for limits and lifecycle details.
+See the [macro guide](features/buttons-macros.md) for details.
 
 ## Tray quick controls
 

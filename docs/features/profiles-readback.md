@@ -2,13 +2,17 @@
 
 Status: implemented; manual acceptance pending. UI: profile menus, Profiles and Device. Implementation: `src/profiles.rs`, `src/ui/controls.rs`, `src/ui/pages/profiles.rs`, `src/device.rs`, `src/settings_read.rs`.
 
-**Hardware status: onboard profile selection is untested.** Switching/readback across banks, count changes and initialization have not been physically verified. A successful read of the already active bank is not a switching test. Local saved configurations are a separate feature.
+**Hardware status**  A wireless X11 confirmed the switch to slot 2. Its captured reports exercise the corrected decoder in automated tests. Full live verification of all slots and initialization is pending.
 
 ## Local configurations
 
 AttackShark X11 Windows's three existing presets and named saved configurations live on this PC. They are application conveniences, not device-bank readback or upstream driver presets. Loading one updates the form and automatically queues changed groups. Saving/replacing/deleting a local profile writes the local settings file; it is not an onboard profile erase. Replacement/deletion have explicit cancel choices. Existing profile-name validation and atomic storage remain in use.
 
+Saved snapshots support rename and duplication. Loading one keeps the current slot and enabled count. Presets also preserve button assignments and macros.
+
 ## Onboard device banks
+
+The worker checks the slot header before switching and before the first settings batch on a new connection. A mismatch stops the write or retry and requests fresh settings. A missing switch ACK leads to a read of the requested slot without sending the switch again. Invalid decoded settings leave the previous form intact and block writes until recovery.
 
 Profiles contains a distinct Onboard profiles panel. Current target and count range from 1 to 5; a count below the selected profile is rejected. Count changes write `0C`. Selecting a different bank sends the profile command, then reads its settings instead of immediately uploading the local form to that bank. These are different operations from loading a local configuration.
 

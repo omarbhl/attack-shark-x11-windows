@@ -89,10 +89,27 @@ impl Ui {
         cx: &mut Context<Self>,
     ) {
         let changed = self.model.store.config.buttons[slot][0] != action;
-        self.model.store.config.buttons[slot][0] = action;
+        if changed {
+            self.model.store.config.buttons[slot] = [action, 0, 0];
+        }
         self.select_button(slot, window, cx);
         if changed {
             self.discrete(cx);
+        }
+    }
+
+    fn assignment_label(&self, slot: usize) -> String {
+        match self.model.store.config.buttons[slot] {
+            [18, 0, id] | [19, 255, id] => self
+                .model
+                .store
+                .config
+                .macros
+                .iter()
+                .find(|m| m.id == id)
+                .map(|m| m.name.clone())
+                .unwrap_or_else(|| format!("Macro {id}")),
+            [action, ..] => action_name(action).into(),
         }
     }
 
@@ -103,27 +120,108 @@ impl Ui {
         group: Option<usize>,
         cx: &Context<Self>,
     ) -> AnyElement {
-        let action = self.model.store.config.buttons[slot][0];
+        let binding = self.model.store.config.buttons[slot];
         let weak = cx.entity().downgrade();
+        let macros: Vec<_> = self
+            .model
+            .store
+            .config
+            .macros
+            .iter()
+            .map(|m| {
+                (
+                    m.id,
+                    m.name.clone(),
+                    m.complete()
+                        && m.events()
+                            .all(|a| crate::device::playback::supported(a.key)),
+                )
+            })
+            .collect();
+        let allowed = matches!(slot, 0..=2 | 6 | 7)
+            && (slot != 0
+                || self.model.store.config.buttons[1..]
+                    .iter()
+                    .any(|b| b[0] == 2));
         button
-            .dropdown_menu(move |mut menu, _, _| {
-                for &(code, label) in ACTIONS {
-                    if group.is_some_and(|group| category(code) != Some(group)) {
-                        continue;
+            .dropdown_menu(move |mut menu, w, cx| {
+                let build = weak.clone();
+                let actions = move |mut menu: gpui_kit::component::menu::PopupMenu, g: usize| {
+                    for &(code, label) in ACTIONS {
+                        if code == 18 || category(code) != Some(g) {
+                            continue;
+                        }
+                        let weak = build.clone();
+                        menu = menu.item(
+                            PopupMenuItem::new(label)
+                                .checked(binding[0] == code)
+                                .on_click(move |_, w, cx| {
+                                    let _ = weak.update(cx, |s, cx| {
+                                        s.assign_button_action(slot, code, w, cx)
+                                    });
+                                }),
+                        );
                     }
-                    let weak = weak.clone();
-                    menu = menu.item(PopupMenuItem::new(label).checked(code == action).on_click(
-                        move |_, w, cx| {
-                            let _ =
-                                weak.update(cx, |s, cx| s.assign_button_action(slot, code, w, cx));
-                        },
-                    ));
+                    menu.max_h(px(290.)).scrollable(true)
+                };
+                if let Some(g) = group {
+                    if g != 5 {
+                        return actions(menu, g);
+                    }
+                }
+                if group.is_none() {
+                    for (g, (_, label, _)) in CATEGORIES.iter().copied().enumerate() {
+                        let actions = actions.clone();
+                        menu = menu.submenu(label, w, cx, move |sub, _, _| actions(sub, g));
+                    }
+                }
+                let weak = weak.clone();
+                let choices = macros.clone();
+                let library = move |mut sub: gpui_kit::component::menu::PopupMenu| {
+                    if !allowed {
+                        return sub.label("Keep a working Left Click assignment");
+                    }
+                    if choices.is_empty() {
+                        return sub.label("Create a sequence in Macros");
+                    }
+                    sub = sub.label("Windows · app or tray required");
+                    for (id, name, ready) in &choices {
+                        let id = *id;
+                        let weak = weak.clone();
+                        sub = sub.item(
+                            PopupMenuItem::new(format!("{}  ·  #{}", name, id))
+                                .disabled(!*ready)
+                                .checked(binding == [19, 255, id])
+                                .on_click(move |_, w, cx| {
+                                    let _ = weak.update(cx, |s, cx| {
+                                        if let Some(i) = s
+                                            .model
+                                            .store
+                                            .config
+                                            .macros
+                                            .iter()
+                                            .position(|m| m.id == id)
+                                        {
+                                            s.assign_macro(slot, i, false, w, cx);
+                                        }
+                                    });
+                                }),
+                        );
+                    }
+                    sub.max_h(px(280.)).scrollable(true)
+                };
+                if group == Some(5) {
+                    return library(menu);
+                }
+                if matches!(slot, 0..=2 | 6 | 7) {
+                    menu = menu
+                        .separator()
+                        .submenu("Macros", w, cx, move |sub, _, _| library(sub));
                 }
                 menu
             })
             .into_any_element()
     }
-
     fn button_picture(&self, compact: bool, cx: &Context<Self>) -> Div {
         let width = if compact { 260. } else { 360. };
         let scale = if compact { 0.675 } else { 1. };
@@ -263,6 +361,24 @@ impl Ui {
                     ),
             );
         }
+        if matches!(self.button_slot, 0..=2 | 6 | 7) {
+            categories = categories.child(
+                self.assignment_menu(
+                    assignment_trigger("button-category-macros")
+                        .rounded_full()
+                        .h(px(30.))
+                        .px(px(9.))
+                        .child(icon("macro", 12.))
+                        .child(text("Macro").text_size(px(11.)))
+                        .when(matches!(slot[0], 18 | 19), |b| {
+                            b.bg(selected_fill()).border_color(rgb(LAVENDER_DEEP))
+                        }),
+                    self.button_slot,
+                    Some(5),
+                    cx,
+                ),
+            );
+        }
         let mut inspector = panel()
             .p(px(if compact { 16. } else { 20. }))
             .gap(px(if compact { 10. } else { 12. }))
@@ -297,11 +413,17 @@ impl Ui {
                             ),
                     )
                     .child(
-                        svg()
-                            .path("attackshark-x11-windows-white.svg")
-                            .w(px(24.))
-                            .h(px(16.))
-                            .text_color(rgb(SLATE)),
+                        Button::new("reset-button")
+                            .ghost()
+                            .label("Reset button")
+                            .on_click(cx.listener(|s, _, w, cx| {
+                                let i = s.button_slot;
+                                s.model.store.config.buttons[i] =
+                                    crate::protocol::default_buttons()[i];
+                                s.model.rebind_macro = None;
+                                s.select_button(i, w, cx);
+                                s.discrete(cx);
+                            })),
                     ),
             )
             .child(
@@ -320,7 +442,7 @@ impl Ui {
                                 .w_full()
                                 .accessibility_label(format!(
                                     "Assigned action: {}",
-                                    action_name(slot[0])
+                                    self.assignment_label(self.button_slot)
                                 ))
                                 .child(
                                     row()
@@ -333,7 +455,8 @@ impl Ui {
                                                 .gap(px(8.))
                                                 .child(icon("mouse", 14.))
                                                 .child(
-                                                    text(action_name(slot[0])).text_size(px(12.)),
+                                                    text(self.assignment_label(self.button_slot))
+                                                        .text_size(px(12.)),
                                                 ),
                                         )
                                         .child(icon("chevron-down", 14.)),
@@ -345,7 +468,7 @@ impl Ui {
                     ),
             )
             .child(categories);
-        if self.button_options_open || matches!(slot[0], 17 | 18) {
+        if (self.button_options_open || matches!(slot[0], 17 | 18)) && slot[0] != 19 {
             inspector = inspector.child(
                 div().flex().gap(px(12.)).children(
                     [
@@ -386,21 +509,39 @@ impl Ui {
                             ),
                     )
                     .child(
-                        Button::new("button-options")
-                            .ghost()
-                            .h(px(26.))
-                            .px(px(6.))
-                            .accessibility_label("Advanced button options")
-                            .tooltip("Advanced button options")
-                            .child(text("···").text_color(rgb(MUTED)))
-                            .on_click(cx.listener(|s, _, _, cx| {
-                                s.button_options_open = !s.button_options_open;
-                                cx.notify();
-                            })),
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(4.))
+                            .child(
+                                Button::new("restore-buttons")
+                                    .ghost()
+                                    .label("Reset all")
+                                    .tooltip("Restore default button assignments")
+                                    .on_click(cx.listener(|s, _, w, cx| {
+                                        s.model.store.config.buttons =
+                                            crate::protocol::default_buttons();
+                                        s.model.rebind_macro = None;
+                                        s.select_button(0, w, cx);
+                                        s.discrete(cx);
+                                    })),
+                            )
+                            .child(
+                                Button::new("button-options")
+                                    .ghost()
+                                    .h(px(26.))
+                                    .px(px(6.))
+                                    .accessibility_label("Advanced button options")
+                                    .tooltip("Advanced button options")
+                                    .child(text("···").text_color(rgb(MUTED)))
+                                    .on_click(cx.listener(|s, _, _, cx| {
+                                        s.button_options_open = !s.button_options_open;
+                                        cx.notify();
+                                    })),
+                            ),
                     ),
             );
         for &(id, label, _) in BUTTONS {
-            let action = self.model.store.config.buttons[id][0];
             list = list.child(
                 row()
                     .gap(px(8.))
@@ -445,7 +586,11 @@ impl Ui {
                                 row()
                                     .w_full()
                                     .gap(px(6.))
-                                    .child(text(action_name(action)).text_size(px(11.)))
+                                    .child(
+                                        text(self.assignment_label(id))
+                                            .text_size(px(11.))
+                                            .truncate(),
+                                    )
                                     .child(icon("chevron-down", 12.)),
                             ),
                             id,
@@ -468,16 +613,7 @@ impl Ui {
                     SLOTS.iter().map(|(_, label)| label.to_string()).collect(),
                     cx,
                     |s, i, w, cx| s.select_button(SLOTS[i].0, w, cx),
-                ))
-                .child(
-                    Button::new("restore-buttons")
-                        .label("Restore default assignments")
-                        .on_click(cx.listener(|s, _, w, cx| {
-                            s.model.store.config.buttons = crate::protocol::default_buttons();
-                            s.select_button(0, w, cx);
-                            s.discrete(cx);
-                        })),
-                );
+                ));
         }
         div()
             .flex()

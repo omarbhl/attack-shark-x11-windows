@@ -1,4 +1,6 @@
 use crate::protocol::{self, Config, Input};
+#[path = "playback.rs"]
+pub(crate) mod playback;
 use hidapi::{HidApi, HidDevice};
 use std::{
     sync::{
@@ -25,12 +27,14 @@ pub struct Status {
     pub battery: Option<u8>,
     pub battery_state: Option<u8>,
     pub battery_seen: Option<Instant>,
+    pub battery_unchanged_since: Option<Instant>,
     pub hardware_stage: Option<usize>,
     pub stage_revision: u64,
     pub message: String,
     pub result: Option<(u64, Config, bool)>,
     pub log: Vec<String>,
     pub hardware_profile: Option<u8>,
+    pub profile_revision: u64,
     pub read_config: Option<Config>,
     pub read_revision: u64,
     pub reading: bool,
@@ -39,6 +43,7 @@ pub struct Status {
     pub macro_revision: u64,
 }
 struct Shared {
+    player: playback::Player,
     verification_only: bool,
     verification_logical_writes: bool,
     status: Status,
@@ -64,6 +69,7 @@ impl Controller {
     }
     pub fn new() -> Self {
         let shared = Arc::new(Mutex::new(Shared {
+            player: Default::default(),
             verification_only: false,
             verification_logical_writes: false,
             status: Status {
@@ -102,12 +108,22 @@ impl Controller {
             .status
             .clone()
     }
+    pub fn configure_playback(&self, config: Option<&Config>) {
+        self.worker
+            .shared
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .player
+            .configure(config);
+    }
     /// Diagnostic worker: no background lighting or unrelated setting writes.
+    #[allow(dead_code)]
     pub fn new_for_verification() -> Self {
         let controller = Self::new();
         controller.worker.shared.lock().unwrap().verification_only = true;
         controller
     }
+    #[allow(dead_code)]
     pub fn use_logical_lengths_for_verification(&self) -> anyhow::Result<()> {
         let mut shared = self.worker.shared.lock().unwrap();
         anyhow::ensure!(
@@ -207,8 +223,26 @@ fn message(s: &Arc<Mutex<Shared>>, m: String) {
     });
 }
 fn incoming(s: &Arc<Mutex<Shared>>, input: Input) {
+    if let Input::Button(slot, down) = input {
+        let mut shared = s.lock().unwrap_or_else(|e| e.into_inner());
+        if !down
+            || (!shared.status.reading && !shared.selection_changed && !shared.status.write_blocked)
+        {
+            shared.player.event(slot, down);
+        }
+        return;
+    }
+    if matches!(input, Input::Profile(_)) {
+        s.lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .player
+            .configure(None);
+    }
     change(s, |v| match input {
         Input::Battery(p, state) => {
+            if v.battery != Some(p) || v.battery_state != Some(state) {
+                v.battery_unchanged_since = Some(Instant::now());
+            }
             v.battery = Some(p);
             v.battery_state = Some(state);
             v.battery_seen = Some(Instant::now());
@@ -217,8 +251,12 @@ fn incoming(s: &Arc<Mutex<Shared>>, input: Input) {
             v.hardware_stage = Some(stage);
             v.stage_revision += 1;
         }
-        Input::Profile(profile) => v.hardware_profile = Some(profile),
-        Input::Ack(_, _) => {}
+        Input::Profile(profile) => {
+            v.hardware_profile = Some(profile);
+            v.profile_revision += 1;
+            v.write_blocked = true;
+        }
+        Input::Ack(_, _) | Input::Button(..) => {}
     });
 }
 fn received(bytes: &[u8]) -> Option<Input> {
@@ -400,6 +438,9 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
         let forced = {
             let mut sh = s.lock().unwrap_or_else(|e| e.into_inner());
             let f = sh.selection_changed;
+            if f || sh.status.connected.is_none() || sh.status.reading || sh.job.is_some() {
+                sh.player.configure(None);
+            }
             sh.selection_changed = false;
             f
         };
@@ -594,6 +635,7 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
         }
         let read = s.lock().unwrap_or_else(|e| e.into_inner()).read.take();
         if let Some((profile, count)) = read {
+            lighting = None;
             let result = (|| -> anyhow::Result<Config> {
                 let l = link
                     .as_ref()
@@ -607,17 +649,37 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                         (1..=5).contains(&profile) && profile <= count && count <= 5,
                         "Device profiles must be 1–5"
                     );
-                    send(
-                        l,
-                        &[12, 10, profile, !profile, count, !count, 0, 0, 0, 0],
-                        &s,
-                        &stop,
-                        0,
-                    )?;
+                    // Selecting a slot must never silently change the number of banks.
+                    let header = crate::settings_read::profile_header(l, l.feature_len)?;
+                    anyhow::ensure!(
+                        header[4] == count,
+                        "Slot count changed. Read mouse settings before switching"
+                    );
+                    if header[2] != profile {
+                        if let Err(error) = send(
+                            l,
+                            &[12, 10, profile, !profile, count, !count, 0, 0, 0, 0],
+                            &s,
+                            &stop,
+                            0,
+                        ) {
+                            if !error.is::<AckTimeout>() {
+                                return Err(error);
+                            }
+                            crate::diagnostics::event(
+                                "PROFILE",
+                                "Missing switch ACK, verifying the requested bank without replay",
+                            );
+                        }
+                    }
                 }
-                read_with_recovery(l, &s, &stop, || {
+                let config = read_with_recovery(l, &s, &stop, || {
                     crate::settings_read::read(l, l.feature_len)
-                })
+                })?;
+                if profile != 0 && config.profile != profile {
+                    return Err(crate::settings_read::WrongSlot(config.profile, profile).into());
+                }
+                Ok(config)
             })();
             match result {
                 Ok(config) => {
@@ -628,6 +690,8 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                     last_config = Some(config.clone());
                     quarantine = false;
                     change(&s, |status| {
+                        status.hardware_profile = Some(config.profile);
+                        status.hardware_stage = None;
                         status.read_config = Some(config);
                         status.result = None;
                         status.write_blocked = false;
@@ -635,8 +699,15 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                     message(&s, "Settings read from mouse".into());
                 }
                 Err(error) => {
-                    if profile > 0 {
+                    if profile > 0
+                        || error.is::<crate::settings_read::InvalidSettings>()
+                        || s.lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .status
+                            .write_blocked
+                    {
                         quarantine = true;
+                        last_config = None;
                     }
                     change(&s, |status| {
                         status.read_config = None;
@@ -678,6 +749,7 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
             let batch_started = Instant::now();
             crate::diagnostics::event("BATCH", format!("begin id={id} config={config:?}"));
             lighting = None;
+            let mut failed_macro = None;
             let result = config.validate().and_then(|_| {
                 let l = link
                     .as_ref()
@@ -685,17 +757,55 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                 if quarantine {
                     anyhow::bail!("Reconnect before retrying an unconfirmed write");
                 }
+                // Reconnecting loses all knowledge of the active slot. Never trust
+                // the saved PC slot for the first batch on a fresh HID connection.
+                if last_config.is_none() {
+                    let header = crate::settings_read::profile_header(l, l.feature_len)?;
+                    if header[2] != config.profile {
+                        return Err(
+                            crate::settings_read::WrongSlot(header[2], config.profile).into()
+                        );
+                    }
+                }
                 message(&s, "Applying settings…".into());
+                let mut native_repeat = false;
                 for report in reports {
+                    if let [9, 64, macro_id, page, ..] = report.as_slice() {
+                        failed_macro = Some((*macro_id, *page));
+                        crate::diagnostics::event(
+                            "MACRO",
+                            format!(
+                                "batch={id} macro={macro_id} page={page} awaiting individual ACK"
+                            ),
+                        );
+                    }
                     send(l, &report, &s, &stop, id)?;
                     if stop.load(Ordering::Relaxed) {
                         anyhow::bail!("Application closing");
                     }
-                    if report[0] != 8 {
+                    if report[0] == 9 && report[3] == 2 {
+                        thread::sleep(Duration::from_millis(300));
+                        let actual = read_with_recovery(l, &s, &stop, || {
+                            crate::settings_read::read_macro(l, l.feature_len, report[2])
+                        })?;
+                        anyhow::ensure!(
+                            config.macros.contains(&actual),
+                            "Onboard macro readback mismatch · button left unchanged"
+                        );
+                        failed_macro = None;
+                    }
+                    if report[0] == 8 {
+                        thread::sleep(Duration::from_millis(300));
+                        anyhow::ensure!(
+                            read_with_recovery(l, &s, &stop, || l.verify_setting(&report))?,
+                            "Button mapping readback differs from the requested settings"
+                        );
+                        native_repeat = config.buttons[6..8].contains(&[8, 0, 0]);
+                    } else {
                         thread::sleep(Duration::from_millis(150));
                     }
                 }
-                Ok(())
+                Ok(native_repeat)
             });
             let ok = result.is_ok();
             crate::diagnostics::event(
@@ -706,11 +816,55 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                 ),
             );
             match result {
-                Ok(()) => {
+                Ok(native_repeat) => {
                     last_config = Some(config.clone());
-                    message(&s, "Settings confirmed by mouse".into());
+                    message(
+                        &s,
+                        if config.buttons.iter().any(|b| matches!(b, [19, 255, _])) {
+                            "Settings verified · Windows macros require the app or tray"
+                        } else if native_repeat {
+                            "Rapid fire verified · repeats while held at the mouse’s built-in rate"
+                        } else {
+                            "Settings confirmed by mouse"
+                        }
+                        .into(),
+                    );
                 }
                 Err(e) => {
+                    if let Some(slot) = e.downcast_ref::<crate::settings_read::WrongSlot>() {
+                        crate::diagnostics::event(
+                            "PROFILE",
+                            format!("{slot} · dropping queued writes and reading active slot"),
+                        );
+                        let mut shared = s.lock().unwrap_or_else(|e| e.into_inner());
+                        shared.job = None;
+                        shared.read = Some((0, 0));
+                        shared.status.reading = true;
+                    }
+                    if let Some((macro_id, page)) = failed_macro {
+                        // Do not retry a partial sequence or install its binding. Recover
+                        // only by reading the hardware settings, including the original map.
+                        if let Some(l) = link.as_ref() {
+                            if let Ok(actual) = read_with_recovery(l, &s, &stop, || {
+                                crate::settings_read::read(l, l.feature_len)
+                            }) {
+                                last_config = Some(actual.clone());
+                                change(&s, |status| {
+                                    status.result = None;
+                                    status.write_blocked = false;
+                                    status.read_config = Some(actual);
+                                    status.read_revision += 1;
+                                });
+                                message(
+                                    &s,
+                                    format!(
+                                        "Onboard macro {macro_id} failed on page {page}: {e}. Button mapping reloaded · use Windows playback."
+                                    ),
+                                );
+                                continue;
+                            }
+                        }
+                    }
                     message(
                         &s,
                         format!(
@@ -771,7 +925,10 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                 .is_some_and(|(at, _)| Instant::now() >= *at)
         {
             if let (Some(l), Some((_, config))) = (link.as_ref(), lighting.take()) {
-                if !quarantine {
+                if !quarantine
+                    && !status.write_blocked
+                    && status.hardware_profile.is_none_or(|p| p == config.profile)
+                {
                     crate::diagnostics::event(
                         "LIGHTING",
                         "Restoring lighting after physical DPI event (batch=0)",
@@ -785,6 +942,10 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
             }
         }
     }
+    s.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .player
+        .configure(None);
     crate::diagnostics::event("DEVICE", "HID worker exited");
 }
 #[derive(Debug)]
@@ -842,6 +1003,12 @@ fn read_with_recovery<T>(
     active()?;
     match result {
         Ok(value) => Ok(value),
+        Err(error)
+            if error.is::<crate::settings_read::InvalidSettings>()
+                || error.is::<crate::settings_read::WrongSlot>() =>
+        {
+            Err(error)
+        }
         Err(error) => {
             crate::diagnostics::event(
                 "READ_RECOVERY",
@@ -877,6 +1044,20 @@ fn send(
     );
     let mut retry = false;
     retry_missing_ack(id, batch, || {
+        let (blocked, active) = {
+            let shared = s.lock().unwrap_or_else(|e| e.into_inner());
+            (shared.status.write_blocked, shared.status.hardware_profile)
+        };
+        if blocked {
+            anyhow::bail!("Read current mouse settings before writing");
+        }
+        if matches!(id, 4 | 5 | 6 | 8) {
+            if let (Some(slot), Some(&requested)) = (active, report.get(2)) {
+                if slot != requested {
+                    return Err(crate::settings_read::WrongSlot(slot, requested).into());
+                }
+            }
+        }
         let is_retry = retry;
         if retry {
             anyhow::ensure!(
@@ -977,6 +1158,7 @@ fn verify_after_timeout(
             );
             Ok(false)
         }
+        Err(error) if error.is::<crate::settings_read::WrongSlot>() => Err(error),
         Err(error) => {
             crate::diagnostics::event(
                 "READBACK_FAILED",

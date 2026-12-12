@@ -205,9 +205,25 @@ impl Ui {
             .into_any_element()
     }
     pub(super) fn load_profile(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(config) =
+        if let Some(mut config) =
             profiles::preset(name).or_else(|| self.model.store.profiles.get(name).cloned())
         {
+            // A PC snapshot targets the current bank. Only the onboard controls
+            // may change which banks exist or which one is selected.
+            let current = &self.model.store.config;
+            config.profile = current.profile;
+            config.profile_count = current.profile_count;
+            if PRESETS.contains(&name) {
+                config.buttons = current.buttons;
+                config.macros = current.macros.clone();
+            }
+            if let Err(error) = config.validate() {
+                self.model.message = error.to_string();
+                cx.notify();
+                return;
+            }
+            self.model.rebind_macro = None;
+            self.model.macro_index = 0;
             self.recording = None;
             self.model.store.config = config;
             self.model.store.selected_profile = name.into();
@@ -215,9 +231,9 @@ impl Ui {
             self.model.lighting_before_off = None;
             self.sync_fields(window, cx);
             self.sync_macro_fields(window, cx);
-            self.model.persist();
             self.model.message = "Profile loaded · syncing automatically".into();
             self.model.apply();
+            self.model.persist();
             cx.notify();
         }
     }

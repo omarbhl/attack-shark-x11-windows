@@ -249,7 +249,9 @@ fn button_side_labels_align_with_the_actual_svg_targets(cx: &mut TestAppContext)
             );
         }
         assert!(w.find("mouse-map-6").bounds().origin.y < w.find("mouse-map-7").bounds().origin.y);
-        assert!(w.try_find("restore-buttons").is_none());
+        assert!(w.try_find("restore-buttons").is_some());
+        assert!(w.try_find("reset-button").is_some());
+        assert!(w.try_find("button-category-macros").is_some());
         for slot in [0, 1, 2, 6, 7] {
             assert!(
                 w.try_find(SharedString::from(format!("button-row-action-{slot}")))
@@ -696,18 +698,68 @@ fn macro_binding_only_changes_the_requested_physical_button(cx: &mut TestAppCont
     ui.update_in(cx, |s, w, cx| {
         s.model.store.config.macros = vec![crate::protocol::Macro {
             id: 7,
+            actions: [false, true]
+                .map(|release| crate::protocol::MacroAction {
+                    key: 4,
+                    delay: 50,
+                    release,
+                })
+                .to_vec(),
             ..Default::default()
         }];
         let before = s.model.store.config.clone();
         s.bind_macro(7, w, cx);
         let mut expected = before;
-        expected.buttons[7] = [18, 0, 7];
+        expected.buttons[7] = [19, 255, 7];
         assert_eq!(s.model.store.config, expected);
+        s.model.confirmed = Some(expected.clone());
         s.model.dirty_at = None;
         s.bind_macro(7, w, cx);
         assert!(s.model.dirty_at.is_none());
         s.bind_macro(17, w, cx);
         assert_eq!(s.model.store.config, expected);
+    });
+}
+#[gpui_kit::test]
+fn timed_macro_controls_and_resets_preserve_library(cx: &mut TestAppContext) {
+    let (ui, cx) = harness(cx);
+    ui.update_in(cx, |s, w, cx| {
+        s.model.store.config.macros = vec![crate::protocol::Macro {
+            id: 2,
+            mode: 2,
+            actions: [false, true]
+                .map(|release| crate::protocol::MacroAction {
+                    key: 241,
+                    delay: 50,
+                    release,
+                })
+                .to_vec(),
+            ..Default::default()
+        }];
+        s.sync_macro_fields(w, cx);
+        s.assign_macro(7, 0, false, w, cx);
+        s.assign_macro(6, 0, false, w, cx);
+    });
+    cx.update(|w, cx| {
+        w.click("nav-macros", cx);
+        w.render_frame(cx);
+        assert!(w.try_find("macro-cps").is_some());
+        w.click("nav-buttons", cx);
+        w.render_frame(cx);
+        w.click("reset-button", cx);
+        w.render_frame(cx);
+    });
+    ui.read_with(cx, |s, _| {
+        assert_eq!(s.model.store.config.buttons[6], [6, 0, 0]);
+        assert_eq!(s.model.store.config.buttons[7], [19, 255, 2]);
+    });
+    cx.update(|w, cx| w.click("restore-buttons", cx));
+    ui.read_with(cx, |s, _| {
+        assert_eq!(
+            s.model.store.config.buttons,
+            crate::protocol::default_buttons()
+        );
+        assert_eq!(s.model.store.config.macros.len(), 1);
     });
 }
 #[gpui_kit::test]
@@ -851,7 +903,7 @@ fn dedicated_sidebar_pages_remove_editors_from_overview_and_route_popup_shortcut
     for (navigation, control) in [
         ("nav-lighting", "all-lights-off"),
         ("nav-buttons", "button-action"),
-        ("nav-macros", "new-macro"),
+        ("nav-macros", "macro-type-0"),
         ("nav-tray-icon", "close-tray"),
     ] {
         cx.update(|w, cx| w.click(navigation, cx));
@@ -973,5 +1025,107 @@ fn dpi_gauge_buttons_step_supported_values_and_edit_the_selected_slot(cx: &mut T
         assert_eq!(s.model.store.config.dpi[6], 50);
         assert_eq!(s.model.store.config.stage, active);
         assert_eq!(s.model.store.config.active_stages & 64, 0);
+    });
+}
+
+#[gpui_kit::test]
+fn sequence_timeline_fits_and_saves_all_phases(cx: &mut TestAppContext) {
+    let (ui, cx) = harness(cx);
+    cx.simulate_resize(size(px(960.), px(640.)));
+    cx.update(|w, cx| {
+        w.render_frame(cx);
+        w.click("nav-macros", cx);
+        w.render_frame(cx);
+        w.click("macro-type-3", cx);
+        w.render_frame(cx);
+    });
+    ui.update_in(cx, |s, w, cx| {
+        for phase in 0..3 {
+            s.macro_editor.phase = phase;
+            s.append_pair(4 + phase as u8, w, cx);
+        }
+        s.update_sequence(cx, |m| m.standard_delay = Some(25));
+        let m = &s.model.store.config.macros[0];
+        assert!(m.complete() && !m.onboard_compatible());
+        assert_eq!(m.events().count(), 6);
+        assert_eq!(
+            *m,
+            serde_json::from_str::<crate::protocol::Macro>(&serde_json::to_string(m).unwrap())
+                .unwrap()
+        );
+    });
+    cx.update(|w, cx| {
+        w.render_frame(cx);
+        let footer = w.find("macro-save").bounds();
+        assert!(
+            footer.origin.y + footer.size.height <= px(640.)
+                && footer.origin.x + footer.size.width <= px(960.),
+            "{footer:?}"
+        );
+        w.click("macro-undo", cx);
+        w.render_frame(cx);
+    });
+    ui.read_with(cx, |s, _| {
+        assert_eq!(s.model.store.config.macros[0].standard_delay, None);
+        assert!(s.model.valid, "{}", s.model.message);
+    });
+    cx.update(|w, cx| {
+        w.render_frame(cx);
+        w.click("macro-save", cx);
+        w.render_frame(cx);
+    });
+    assert!(ui.read_with(cx, |s, _| s.macro_editor.library));
+    cx.update(|w, cx| {
+        w.click("macro-library-0", cx);
+        w.render_frame(cx);
+    });
+    ui.update_in(cx, |s, w, cx| s.append_pair(7, w, cx));
+    cx.update(|w, cx| {
+        w.render_frame(cx);
+        w.click("macro-reset", cx);
+        w.render_frame(cx);
+    });
+    ui.read_with(cx, |s, _| {
+        assert_eq!(s.model.store.config.macros[0].events().count(), 6)
+    });
+}
+
+#[gpui_kit::test]
+fn local_profiles_keep_onboard_banks_and_presets_keep_bindings(cx: &mut TestAppContext) {
+    let (ui, cx) = harness(cx);
+    ui.update_in(cx, |s, w, cx| {
+        let c = &mut s.model.store.config;
+        c.profile = 2;
+        c.profile_count = 3;
+        c.macros = vec![crate::protocol::Macro::default()];
+        c.buttons[7] = [19, 255, 1];
+        let before = c.clone();
+        s.load_profile(crate::profiles::PRESETS[0], w, cx);
+        assert_eq!(s.model.store.selected_profile, crate::profiles::PRESETS[0]);
+        let c = &s.model.store.config;
+        assert_eq!(c.macros, before.macros);
+        assert_eq!(c.buttons, before.buttons);
+        s.model
+            .store
+            .profiles
+            .insert("Work".into(), Default::default());
+        s.load_profile("Work", w, cx);
+        let c = &s.model.store.config;
+        assert_eq!((c.profile, c.profile_count), (2, 3));
+        assert_eq!(s.model.store.selected_profile, "Work");
+        s.page = Page::Profiles;
+        s.rename_profile = Some("Work".into());
+        s.fields[14].update(cx, |f, cx| f.set_value("Focus", w, cx));
+        cx.notify();
+    });
+    cx.update(|w, cx| {
+        w.render_frame(cx);
+        w.click("save-profile", cx);
+        w.render_frame(cx);
+    });
+    ui.read_with(cx, |s, _| {
+        assert_eq!(s.model.store.selected_profile, "Focus");
+        assert!(s.model.store.profiles.contains_key("Focus"));
+        assert!(!s.model.store.profiles.contains_key("Work"));
     });
 }

@@ -195,7 +195,7 @@ impl Config {
         for m in &self.macros {
             ensure!(!macro_ids[m.id as usize], "Macro IDs must be unique");
             macro_ids[m.id as usize] = true;
-            m.reports()?;
+            m.validate_editor()?;
         }
         Ok(())
     }
@@ -248,7 +248,13 @@ impl Config {
         let mut b = vec![0; 59];
         b[..3].copy_from_slice(&[8, 59, self.profile]);
         for (i, slot) in self.buttons.iter().enumerate() {
-            b[3 + i * 3..6 + i * 3].copy_from_slice(slot);
+            // FF and the library ID belong to local storage only.
+            let wire = if matches!(slot, [19, 255, _]) {
+                &[19, 0, 0]
+            } else {
+                slot
+            };
+            b[3 + i * 3..6 + i * 3].copy_from_slice(wire);
         }
         checksum(&mut b, 3, 56, 57);
         b
@@ -281,21 +287,65 @@ impl Config {
             self.buttons_report(),
         ]
     }
+    // A draft is valid editor state, but must never replace a working onboard
+    // sequence or become the target of a new button assignment.
+    pub fn upload_target(&self, previous: &Self) -> Self {
+        let mut target = self.clone();
+        for (index, slot) in target.buttons.iter_mut().enumerate() {
+            if let [18, 0, id] = *slot {
+                if let Some(m) = self.macros.iter().find(|m| m.id == id) {
+                    *slot = if m.complete() && m.onboard_compatible() {
+                        m.binding(index)
+                    } else {
+                        previous.buttons[index]
+                    };
+                }
+            }
+        }
+        // The library is local. Only upload definitions needed by an onboard
+        // macro binding, never intermediate edits or native button actions.
+        target.macros.retain_mut(|m| {
+            if !target.buttons.contains(&[18, 0, m.id]) {
+                return false;
+            }
+            if m.complete() && m.onboard_compatible() {
+                return true;
+            }
+            if let Some(old) = previous
+                .macros
+                .iter()
+                .find(|old| old.id == m.id && old.complete() && old.onboard_compatible())
+            {
+                *m = old.clone();
+                return true;
+            }
+            false
+        });
+        target
+    }
     pub fn changes(&self, previous: &Self) -> Vec<Vec<u8>> {
         let mut reports = Vec::new();
         if self.profile != previous.profile || self.profile_count != previous.profile_count {
             reports.push(self.profile_report());
         }
-        for (next, old) in self.reports().into_iter().zip(previous.reports()) {
-            if next != old {
-                reports.push(next);
-            }
-        }
         for m in &self.macros {
-            if !previous.macros.contains(m) {
+            // A local definition loaded at startup isn't proof that the mouse
+            // has it. Send all three pages before installing a new binding.
+            let binding = [18, 0, m.id];
+            let assigned = self
+                .buttons
+                .iter()
+                .zip(&previous.buttons)
+                .any(|(new, old)| *new == binding && new != old);
+            if assigned || !previous.macros.contains(m) {
                 if let Ok(pages) = m.reports() {
                     reports.extend(pages);
                 }
+            }
+        }
+        for (next, old) in self.reports().into_iter().zip(previous.reports()) {
+            if next != old {
+                reports.push(next);
             }
         }
         reports
@@ -331,6 +381,20 @@ fn encode_dpi(value: u16) -> (u8, u8, bool, bool) {
     )
 }
 pub fn decode_dpi(low: u8, high: u8, double: bool, triple: bool) -> Option<u16> {
+    // Factory X11 banks can mirror the double bit in both masks. Haruka's
+    // convertBytesToDpi uses the X mask in that case. Keep triple-only writes.
+    if double {
+        // Prefer the sensor's exact step over the first rounded alias
+        // (21,900 and 22,000 both encode to 0x81/01).
+        let base = DPI_TABLE
+            .iter()
+            .find(|&&(dpi, code)| code == low && (dpi > 10000) as u8 == high)?
+            .0;
+        let exact = base * 2;
+        if encode_dpi(exact) == (low, high, true, false) {
+            return Some(exact);
+        }
+    }
     // Invert the source encoder; equivalent quantized requests use the first label.
     DPI_VALUES
         .iter()
@@ -346,6 +410,11 @@ pub struct Macro {
     pub loops: u8,
     pub rgb: [u8; 3],
     pub actions: Vec<MacroAction>,
+    /// Windows-only phases after the initial press, in hold/release order.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sequence: Option<[Vec<MacroAction>; 2]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub standard_delay: Option<u16>,
 }
 impl Default for Macro {
     fn default() -> Self {
@@ -356,6 +425,8 @@ impl Default for Macro {
             loops: 1,
             rgb: [0, 0, 0],
             actions: Vec::new(),
+            sequence: None,
+            standard_delay: None,
         }
     }
 }
@@ -366,7 +437,73 @@ pub struct MacroAction {
     pub delay: u16,
 }
 impl Macro {
+    pub fn phase(&self, phase: usize) -> &[MacroAction] {
+        match (&self.sequence, phase) {
+            (Some(extra), 1..=2) => &extra[phase - 1],
+            _ => &self.actions,
+        }
+    }
+    pub fn phase_mut(&mut self, phase: usize) -> &mut Vec<MacroAction> {
+        match (&mut self.sequence, phase) {
+            (Some(extra), 1..=2) => &mut extra[phase - 1],
+            _ => &mut self.actions,
+        }
+    }
+    pub fn events(&self) -> impl Iterator<Item = &MacroAction> {
+        self.actions
+            .iter()
+            .chain(self.sequence.iter().flatten().flatten())
+    }
+    pub fn onboard_compatible(&self) -> bool {
+        self.sequence.is_none() && self.standard_delay.is_none()
+    }
+    pub fn validate_editor(&self) -> Result<()> {
+        if let Some(delay) = self.standard_delay {
+            ensure!(
+                (10..=50000).contains(&delay),
+                "Standard delay must be 10–50,000 ms"
+            );
+        }
+        if self.onboard_compatible() {
+            return self.reports().map(|_| ());
+        }
+        for phase in 0..if self.sequence.is_some() { 3 } else { 1 } {
+            let m = Self {
+                actions: self.phase(phase).to_vec(),
+                sequence: None,
+                standard_delay: None,
+                ..self.clone()
+            };
+            m.reports()?;
+        }
+        Ok(())
+    }
+    pub fn binding(&self, _slot: usize) -> [u8; 3] {
+        [18, 0, self.id]
+    }
+    pub fn complete(&self) -> bool {
+        self.events().next().is_some()
+            && (0..if self.sequence.is_some() { 3 } else { 1 })
+                .all(|phase| Self::balanced(self.phase(phase)))
+    }
+    fn balanced(actions: &[MacroAction]) -> bool {
+        let mut held = [false; 256];
+        for action in actions {
+            let down = &mut held[action.key as usize];
+            // HID 00–03 are reserved/error usages; 03 also marks extended delays.
+            if action.key < 4 || *down != action.release {
+                return false;
+            }
+            *down = !action.release;
+        }
+        !held.contains(&true)
+    }
+
     pub fn reports(&self) -> Result<Vec<Vec<u8>>> {
+        ensure!(
+            self.onboard_compatible(),
+            "Sequence and standard delay require Windows playback"
+        );
         ensure!(
             self.mode <= 2 && self.loops > 0 && self.name.len() <= 20,
             "Macro name must fit 20 UTF-8 bytes; loops 1–255"
@@ -417,6 +554,7 @@ impl Macro {
 }
 #[derive(Clone, Debug)]
 pub enum Input {
+    Button(usize, bool),
     Ack(u8, bool),
     Stage(usize),
     Battery(u8, u8),
@@ -427,6 +565,10 @@ pub fn parse(b: &[u8]) -> Option<Input> {
         return None;
     }
     match b[2] {
+        // Captured X11 reports use one-based slot numbers and 01 for down.
+        0x30 if matches!(b[3], 1..=3 | 7 | 8) && b[4] <= 1 => {
+            Some(Input::Button(usize::from(b[3] - 1), b[4] == 1))
+        }
         0x50 if b[3] <= 1 => Some(Input::Ack(b[4], b[3] == 0)),
         0x10 if (1..=8).contains(&b[3]) => Some(Input::Stage(b[3] as usize - 1)),
         0x40 | 0x41 if (1..=3).contains(&b[3]) && b[4] <= 100 => Some(Input::Battery(b[4], b[3])),

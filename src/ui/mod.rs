@@ -59,6 +59,8 @@ pub struct Ui {
     _subscriptions: Vec<Subscription>,
     overwrite: Option<String>,
     delete: Option<String>,
+    rename_profile: Option<String>,
+    initialize_bank: Option<u8>,
     dpi_slider: Entity<SliderState>,
     brightness_slider: Entity<SliderState>,
     color_picker: Entity<ColorPickerState>,

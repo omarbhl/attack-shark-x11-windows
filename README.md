@@ -15,7 +15,7 @@ Formerly OpenShark. This is an independent project, not official Attack Shark so
 
 The current public download is the older **OpenShark v0.1.1 tray app**, not the v2 interface shown below. v2 has not been published as a release; build the `dev` branch to try it.
 
-> **Hardware testing status:** macros and onboard profile selection are implemented in v2 but **not tested/verified on the physical mouse**. Macro reads were attempted and failed validation; uploads/playback were not tested. Software tests do not establish hardware support. Button-assignment ACK/readback inconsistencies also remain unresolved.
+> **Hardware testing**  Windows macro playback needs the app or tray running. Onboard macro uploads remain experimental. Slot 2 readback is covered by a captured X11 response. Full physical profile verification is still pending.
 
 ![AttackShark X11 Windows Overview](docs/images/overview.png)
 
@@ -40,9 +40,9 @@ The following describes the `dev` branch. Implemented controls are not a claim o
 | **Overview** | Eight DPI stages, stage colors/indication, polling, debounce, angle snapping, ripple control and sleep preferences |
 | **Light settings** | Seven effect modes, RGB picker/hex input, brightness, effect speed and an all-lights-off toggle |
 | **Button assignments** | Five programmable buttons, categorized action menus, per-button assignments and Advanced firmware slots |
-| **Macros** | Searchable library, focused recording, editable sequences, Undo/Redo, onboard playback settings and button binding; **hardware upload/playback untested** |
+| **Macros** | Visual timeline, focused recording, adjustable click rate, Windows playback and button assignment |
 | **Tray icon** | Logo/ring or numeric battery artwork, Start with Windows and close-to-tray preferences |
-| **Profiles** | Local presets/saved configurations, up to five onboard profile slots and settings readback; **onboard profile selection untested on hardware** |
+| **Profiles** | Save, rename and duplicate PC profiles or switch among up to five onboard slots |
 | **Device** | Connection selection, discovery, reconnect and authorized reads |
 | **Settings** | Appearance preferences and diagnostics |
 
@@ -52,20 +52,18 @@ Assignments include mouse clicks/scroll, DPI actions, keyboard shortcuts, media/
 
 ## Macro Studio
 
-**Hardware-untested:** the editor and encoder have software coverage. Physical macro uploads, playback, repeat modes and button bindings have not been verified; attempted USB reads failed validation.
+1. Choose **New macro**, then **No repeat**, **Repeat while held**, **Toggle**, or **Sequence**. For a fixed number of runs, use **No repeat** and set **Runs**.
+2. Use **Record** for keyboard input or **+** to insert mouse clicks and keys. Select a timeline event to edit its key, direction or delay. A press needs a matching release in the same phase.
+3. For a sequence, edit **On press**, **While held** and **On release** separately. A standard delay overrides individual timings without deleting them.
+4. Use **Save** to return to the library. Assign the macro from the editor or **Button assignments**. Keep the app running in the tray for Windows playback, including sequences and standard delays.
 
-![Macro Studio](docs/images/macros.png)
+For a repeating click, choose **Repeat while held**, add one left-click pair and select a click rate. Assign it to **Back** using Windows playback. Release Back to stop.
 
-Create, rename, duplicate and search local definitions. Record keyboard input while the editor is focused, then Stop to validate and keep the draft. Mouse press/release events can be inserted manually. Select rows to edit their key/button, event direction and delay; insert before/after, reorder, duplicate or remove actions. Undo/Redo covers macro edits in the current UI session.
+See the [macro guide](docs/features/buttons-macros.md) for timing limits and onboard compatibility.
 
-Playback modes are **Fixed loop**, **Until key press** and **While held**. Fixed loops accept 1–255 repetitions. The editor shows action count, single-pass duration and actual encoded byte usage:
+## Profiles
 
-- Names: up to **20 UTF-8 bytes**.
-- Event delays: **10–50,000 ms**, in **10 ms** steps.
-- Capacity: **100 encoded bytes**, with event size depending on delay.
-- Advanced: macro ID, raw HID usage, indicator color and read-by-ID controls.
-
-Assign to button explicitly binds the selected macro to one mouse button. Local deletion does not erase onboard data or rewrite existing bindings; changing an ID does not rebind buttons automatically. Host Test playback, execution-speed controls and global mouse recording are not implemented. See the [macro contract](docs/features/buttons-macros.md).
+**Saved profiles** are PC snapshots. Loading one applies its settings to the current slot. Built-in presets preserve buttons and macros. **Onboard profiles** switch the mouse to another slot and read its settings. If the slot differs after reconnecting, the app discards the pending write and reads the active slot. Check the selected slot before making another edit.
 
 ## Tray controls and background mode
 
@@ -104,7 +102,7 @@ Local persistence, a completed USB transfer, firmware ACK, validated readback an
 - Intermittent missing ACKs for DPI, lighting and polling remain under investigation. Targeted readback can confirm matching absolute writes; it is a mitigation, not a proven root-cause fix.
 - Wireless sleep/timer-related read authorization remains unresolved. Receiver presence alone does not establish that the mouse is awake and readable.
 - Complete physical macro playback, repeat-mode behavior and full-buffer checksum acceptance remain pending.
-- Onboard profile selection, switching/readback across banks and profile initialization are **not tested on hardware**. Local saved configurations are a separate feature.
+- The slot 2 decoder fix is tested with captured reports. Physical verification of all five slots, count changes and initialization is pending.
 - Button-mapping writes/restores can receive a positive ACK without matching readback. Original settings were recovered during the guarded USB session; complete mapping acceptance remains pending.
 - Bluetooth, other mouse models, battery-runtime estimation and deferred macro controls are not claimed as working features.
 

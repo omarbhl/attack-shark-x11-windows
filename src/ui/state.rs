@@ -185,6 +185,12 @@ impl Ui {
         for field in &button_fields {
             subscriptions.push(cx.subscribe_in(field, window, |this, _, event, _, cx| {
                 if matches!(event, InputEvent::Change) {
+                    if matches!(
+                        this.model.store.config.buttons[this.button_slot],
+                        [19, 255, _]
+                    ) {
+                        return;
+                    }
                     let parsed = this
                         .button_fields
                         .iter()
@@ -234,6 +240,8 @@ impl Ui {
             _subscriptions: subscriptions,
             overwrite: None,
             delete: None,
+            rename_profile: None,
+            initialize_bank: None,
             dpi_slider,
             brightness_slider,
             color_picker,
@@ -292,6 +300,10 @@ impl Ui {
         }
     }
     pub(super) fn sync_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.initialize_bank = None;
+        self.rename_profile = None;
+        self.overwrite = None;
+        self.delete = None;
         self.macro_editor = Default::default();
         self.field_errors.clear();
         self.model.valid = true;

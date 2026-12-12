@@ -88,18 +88,42 @@ fn sum(bytes: &[u8], start: usize, end: usize, index: usize) -> Result<()> {
     );
     Ok(())
 }
-pub fn read(device: &impl FeatureIo, capacity: usize) -> Result<Config> {
+#[derive(Debug)]
+pub(crate) struct InvalidSettings;
+impl std::fmt::Display for InvalidSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Invalid mouse settings")
+    }
+}
+#[derive(Debug)]
+pub(crate) struct WrongSlot(pub u8, pub u8);
+impl std::fmt::Display for WrongSlot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "Mouse is on slot {}, expected {}. Read mouse settings before editing",
+            self.0, self.1
+        )
+    }
+}
+impl std::error::Error for WrongSlot {}
+
+pub(crate) fn profile_header(device: &impl FeatureIo, capacity: usize) -> Result<Vec<u8>> {
     let p = get(device, capacity, 12, 10, 0)?;
     ensure!(p[2] == !p[3] && p[4] == !p[5], "Profile checksum mismatch");
     ensure!(
         (1..=5).contains(&p[2]) && p[2] <= p[4] && p[4] <= 5,
         "Invalid device profile range"
     );
+    Ok(p)
+}
+pub fn read(device: &impl FeatureIo, capacity: usize) -> Result<Config> {
+    let p = profile_header(device, capacity)?;
     let d = get(device, capacity, 4, 56, p[2])?;
     let l = get(device, capacity, 5, 15, p[2])?;
     let r = get(device, capacity, 6, 9, p[2])?;
     let b = get(device, capacity, 8, 59, p[2])?;
-    decode_settings(&p, &d, &l, &r, &b)
+    decode_settings(&p, &d, &l, &r, &b).context(InvalidSettings)
 }
 pub(crate) fn matches_setting(
     device: &impl FeatureIo,
@@ -107,13 +131,14 @@ pub(crate) fn matches_setting(
     expected: &[u8],
 ) -> Result<bool> {
     ensure!(
-        matches!(expected.first(), Some(4 | 5 | 6)),
+        matches!(expected.first(), Some(4 | 5 | 6 | 8)),
         "Unsupported verification report"
     );
     let length = match expected[0] {
         4 => 56,
         5 => 15,
         6 => 9,
+        8 => 59,
         _ => unreachable!(),
     };
     ensure!(
@@ -124,27 +149,29 @@ pub(crate) fn matches_setting(
         (1..=5).contains(&expected[2]),
         "Invalid verification profile"
     );
-    let profile = get(device, capacity, 12, 10, 0)?;
-    ensure!(
-        profile[2] == !profile[3] && profile[4] == !profile[5],
-        "Profile checksum mismatch"
-    );
-    ensure!(
-        (1..=5).contains(&profile[2]) && profile[2] <= profile[4] && profile[4] <= 5,
-        "Invalid device profile range"
-    );
+    let profile = profile_header(device, capacity)?;
     if profile[2] != expected[2] {
-        return Ok(false);
+        return Err(WrongSlot(profile[2], expected[2]).into());
     }
     let observed = get(device, capacity, expected[0], length, profile[2])?;
-    ensure!(
-        observed[2] == profile[2],
-        "Verification report belongs to a different profile"
-    );
+    if observed[2] != profile[2] {
+        return Err(WrongSlot(observed[2], profile[2]).into());
+    }
     match expected[0] {
-        4 => sum(&observed, 3, 49, 50)?,
+        4 => {
+            sum(&observed, 3, 49, 50)?;
+            if observed[7] != expected[7] && observed[7] & !observed[6] == expected[7] {
+                // A factory bank may echo the X double bits in Y. Only those
+                // redundant bits and the corresponding checksum may differ.
+                sum(expected, 3, 49, 50)?;
+                return Ok(observed[..7] == expected[..7]
+                    && observed[8..50] == expected[8..50]
+                    && observed[52..] == expected[52..]);
+            }
+        }
         5 => sum(&observed, 3, 10, 11)?,
         6 => ensure!(observed[3] == !observed[4], "Polling checksum mismatch"),
+        8 => sum(&observed, 3, 56, 57)?,
         _ => unreachable!(),
     }
     // Equality with the validated outgoing report checks every requested byte, not just the value.
@@ -185,7 +212,13 @@ pub(crate) fn decode_settings(p: &[u8], d: &[u8], l: &[u8], r: &[u8], b: &[u8]) 
         } else {
             ensure!(
                 d[5] & (1 << i) == 0 && d[8 + i] == 0 && d[16 + i] == 0,
-                "Unknown DPI encoding"
+                "Unknown DPI encoding in slot {}, stage {} ({:02X}/{:02X}, masks {:02X}/{:02X})",
+                p[2],
+                i + 1,
+                d[8 + i],
+                d[16 + i],
+                d[6],
+                d[7]
             );
             config.dpi[i] = 0;
         }
@@ -227,14 +260,26 @@ pub(crate) fn decode_macro(b: &[u8]) -> Result<Macro> {
         b.len() >= 131 && b[0] == 9,
         "Short or mismatched macro report"
     );
+    ensure!(
+        !b[3..131].iter().all(|&byte| byte == 0xff),
+        "Macro slot {} returned only FF bytes · no readable sequence",
+        b[2]
+    );
     let checksum: u16 = b[3..129].iter().map(|v| *v as u16).sum();
     ensure!(
         checksum == u16::from_le_bytes([b[129], b[130]]),
         "Macro checksum mismatch"
     );
-    let name = std::str::from_utf8(&b[8..28])?
-        .trim_end_matches('\0')
-        .to_owned();
+    ensure!(
+        b[28] <= 50,
+        "Macro action count exceeds the 100-byte payload"
+    );
+    let name_bytes = &b[8..28];
+    let end = name_bytes
+        .iter()
+        .position(|&byte| byte == 0)
+        .unwrap_or(name_bytes.len());
+    let name = std::str::from_utf8(&name_bytes[..end])?.to_owned();
     let mut m = Macro {
         id: b[2],
         name,
@@ -242,6 +287,7 @@ pub(crate) fn decode_macro(b: &[u8]) -> Result<Macro> {
         loops: b[7],
         rgb: [b[4], b[5], b[6]],
         actions: Vec::new(),
+        ..Default::default()
     };
     let mut i = 29;
     while i + 1 < 129 {

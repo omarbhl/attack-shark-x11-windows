@@ -23,6 +23,53 @@ fn expire(m: &mut Model) {
 }
 
 #[test]
+fn held_click_windows_and_onboard_routes_do_not_substitute_fixed_speed_fire() {
+    use crate::protocol::{Macro, MacroAction};
+    let mut m = connected();
+    let click = Macro {
+        id: 2,
+        mode: 2,
+        actions: [false, true]
+            .map(|release| MacroAction {
+                key: 0xf1,
+                release,
+                delay: 100,
+            })
+            .to_vec(),
+        ..Default::default()
+    };
+    m.store.config.macros.push(click.clone());
+    m.edited();
+    m.apply();
+    assert!(m.device.take_test_job().is_none());
+    assert_eq!(click.binding(7), [18, 0, 2]);
+    m.store.config.buttons[7] = [19, 255, 2];
+    m.apply();
+    let (_, config, reports) = m.device.take_test_job().unwrap();
+    let mut expected = Config::default();
+    expected.buttons[7] = [19, 255, 2];
+    assert_eq!(config, expected);
+    assert_eq!(reports, vec![expected.buttons_report()]);
+    assert_eq!(&reports[0][24..27], &[19, 0, 0]);
+    let mut onboard = m.store.config.clone();
+    onboard.buttons[7] = click.binding(7);
+    let packets = onboard.upload_target(&expected).changes(&expected);
+    assert_eq!(
+        packets.iter().map(|p| p[0]).collect::<Vec<_>>(),
+        [9, 9, 9, 8]
+    );
+    assert_eq!(&packets[3][24..27], &[18, 0, 2]);
+    assert!(matches!(
+        crate::protocol::parse(&[3, 85, 48, 8, 1]),
+        Some(crate::protocol::Input::Button(7, true))
+    ));
+    assert!(matches!(
+        crate::protocol::parse(&[3, 85, 48, 8, 0]),
+        Some(crate::protocol::Input::Button(7, false))
+    ));
+}
+
+#[test]
 fn invalid_configuration_never_enters_the_write_queue() {
     let mut m = connected();
     m.store.config.debounce = 3;
@@ -250,6 +297,38 @@ fn readback_merges_macros_by_id_and_requests_field_refresh_without_writing() {
     assert!(m.needs_field_sync);
     assert!(m.device.take_test_job().is_none());
 }
+#[test]
+fn prolonged_full_reports_and_stale_telemetry_are_distinct() {
+    let mut m = connected();
+    m.status.battery = Some(100);
+    m.status.battery_state = Some(1);
+    m.status.battery_seen = Some(Instant::now());
+    m.status.battery_unchanged_since = Some(Instant::now() - Duration::from_secs(3601));
+    assert!(m.battery_label().contains("still reports"));
+    m.status.battery_seen = Some(Instant::now() - Duration::from_secs(61));
+    assert!(m.battery_label().contains("last update"));
+}
+
+#[test]
+fn confirmed_switch_adopts_the_new_slot_without_another_read() {
+    let mut m = connected();
+    let mut next = m.status.clone();
+    next.hardware_profile = Some(2);
+    next.profile_revision = 1;
+    next.read_revision = 1;
+    next.read_config = Some(Config {
+        profile: 2,
+        profile_count: 5,
+        ..Default::default()
+    });
+    m.update_status(next, |_| {});
+    assert_eq!(m.store.config.profile, 2);
+    assert!(!m.device.is_reading());
+    m.set_polling_rate(500);
+    m.apply();
+    assert_eq!(m.queued_config.profile, 2);
+}
+
 #[test]
 fn battery_notifications_are_deduplicated_and_charging_resets_thresholds() {
     let mut m = connected();

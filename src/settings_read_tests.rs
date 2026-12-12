@@ -76,7 +76,7 @@ fn readback_verification_requires_matching_profile_values_and_valid_checksums() 
     for expected in config
         .reports()
         .into_iter()
-        .filter(|p| [4, 5, 6].contains(&p[0]))
+        .filter(|p| [4, 5, 6, 8].contains(&p[0]))
     {
         for scenario in 0..4 {
             let mut observed = config.clone();
@@ -84,6 +84,7 @@ fn readback_verification_requires_matching_profile_values_and_valid_checksums() 
                 observed.polling = 125;
                 observed.dpi[0] = 400;
                 observed.brightness = 1;
+                observed.buttons[7] = [8, 0, 0];
             }
             if scenario == 2 {
                 observed.profile = 2;
@@ -104,7 +105,9 @@ fn readback_verification_requires_matching_profile_values_and_valid_checksums() 
             }
             let script = Script::new(steps);
             let result = matches_setting(&script, 134, &expected);
-            if scenario == 3 {
+            if scenario == 2 {
+                assert!(result.unwrap_err().is::<WrongSlot>());
+            } else if scenario == 3 {
                 assert!(result.is_err());
             } else {
                 assert_eq!(result.unwrap(), scenario == 0);
@@ -147,6 +150,56 @@ fn targeted_verification_rejects_bad_metadata_mixed_profiles_and_invalid_request
         assert!(matches_setting(&script, 134, &invalid).is_err());
         script.done();
     }
+}
+
+#[test]
+fn factory_slot_two_with_mirrored_multiplier_masks() {
+    // X11 receiver, 2026-12-12. Only the five feature payloads are needed.
+    let mut steps = vec![];
+    authorize(&mut steps, 12, 0, vec![12, 10, 2, 253, 5, 250, 0, 0, 0, 0]);
+    authorize(
+        &mut steps,
+        4,
+        2,
+        vec![
+            4, 56, 2, 0, 1, 63, 32, 32, 18, 37, 56, 75, 117, 129, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 2,
+            255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 0, 0, 255, 255, 255, 0, 255, 255, 64, 0,
+            255, 255, 255, 2, 15, 104, 0, 0, 0, 0,
+        ],
+    );
+    authorize(
+        &mut steps,
+        5,
+        2,
+        vec![5, 15, 2, 0, 3, 168, 0, 255, 0, 1, 4, 1, 175, 0, 0],
+    );
+    authorize(&mut steps, 6, 2, vec![6, 9, 2, 1, 254, 0, 0, 0, 0]);
+    authorize(
+        &mut steps,
+        8,
+        2,
+        vec![
+            8, 59, 2, 2, 0, 0, 3, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 6, 0, 0, 5, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 10, 0, 0,
+            0, 52,
+        ],
+    );
+    let script = Script::new(steps);
+    let c = read(&script, 134).unwrap();
+    script.done();
+    assert_eq!(
+        (c.profile, c.profile_count, c.stage, c.polling),
+        (2, 5, 1, 1000)
+    );
+    assert_eq!(c.dpi, [800, 1600, 2400, 3200, 5000, 22000, 0, 0]);
+    assert_eq!(&c.dpi_report()[6..8], &[32, 0]);
+    let mut mirrored = c.dpi_report();
+    mirrored[7] = 32;
+    mirrored[51] += 32;
+    let mut steps = vec![];
+    authorize(&mut steps, 12, 0, c.profile_report());
+    authorize(&mut steps, 4, 2, mirrored);
+    assert!(matches_setting(&Script::new(steps), 134, &c.dpi_report()).unwrap());
 }
 
 #[test]

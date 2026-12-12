@@ -32,6 +32,7 @@ pub struct Model {
     pub macro_revision: u64,
     pub needs_field_sync: bool,
     pub macro_index: usize,
+    pub rebind_macro: Option<(usize, u8)>,
 }
 impl Model {
     pub fn new() -> Self {
@@ -85,6 +86,7 @@ impl Model {
             macro_revision: 0,
             needs_field_sync: false,
             macro_index: 0,
+            rebind_macro: None,
         }
     }
     pub fn persist(&mut self) {
@@ -138,15 +140,42 @@ impl Model {
             self.message = "Last write is unconfirmed · reconnect or read settings from Device before retrying".into();
             return;
         }
-        let reports = self.store.config.changes(&self.queued_config);
+        let target = self.store.config.upload_target(&self.queued_config);
+        let mut baseline = self.queued_config.clone();
+        if let Some((slot, id)) = self.rebind_macro.take() {
+            // Explicitly assigning the same button is also the user's way to
+            // upload a local definition after reconnecting or recovering.
+            if self.store.config.macros.iter().any(|m| {
+                m.id == id
+                    && m.complete()
+                    && target
+                        .buttons
+                        .get(slot)
+                        .is_some_and(|b| *b == m.binding(slot) || *b == [19, 255, id])
+            }) {
+                baseline.buttons[slot] = [0; 3];
+            }
+        }
+        let reports = target.changes(&baseline);
         if reports.is_empty() {
             self.dirty_at = None;
+            if self
+                .store
+                .config
+                .buttons
+                .iter()
+                .any(|b| matches!(b, [19, 255, _]))
+            {
+                self.message = "Saved locally · Windows playback uses your action delays".into();
+            } else if target != self.store.config {
+                self.message =
+                    "Macro saved locally · assign a complete sequence to a button to sync".into();
+            }
             return;
         }
         self.sequence += 1;
         self.in_flight = Some(self.sequence);
-        self.device
-            .apply_changes(self.sequence, self.store.config.clone(), reports);
+        self.device.apply_changes(self.sequence, target, reports);
         self.dirty_at = None;
         self.message = "Applying settings · awaiting mouse confirmation…".into();
     }
@@ -307,6 +336,7 @@ impl Model {
             || self.status.connected.as_ref().map(|d| &d.path)
                 != next.connected.as_ref().map(|d| &d.path);
         if connection_changed {
+            self.rebind_macro = None;
             self.handled_result = self.sequence;
             self.in_flight = None;
             self.confirmed = None;
@@ -337,7 +367,10 @@ impl Model {
                 }
             }
         }
-        if next.hardware_profile != self.status.hardware_profile {
+        if next.profile_revision != self.status.profile_revision
+            && next.read_revision == self.read_revision
+            && !next.reading
+        {
             if let Some(profile) = next.hardware_profile {
                 self.device.read_settings();
                 self.message = format!("Device switched to profile {profile}; reading settings…");
@@ -378,17 +411,27 @@ impl Model {
         if next.macro_revision != self.macro_revision {
             self.macro_revision = next.macro_revision;
             if let Some(m) = next.read_macro.clone() {
-                if !self.store.config.macros.contains(&m) {
-                    self.store.selected_profile = "Custom".into();
+                if self.dirty_at.is_some() || self.in_flight.is_some() || !self.valid {
+                    self.message = "Macro read discarded because editing resumed".into();
+                } else {
+                    if !self.store.config.macros.contains(&m) {
+                        self.store.selected_profile = "Custom".into();
+                    }
+                    let library = &mut self.store.config.macros;
+                    self.macro_index =
+                        if let Some(index) = library.iter().position(|old| old.id == m.id) {
+                            library[index] = m.clone();
+                            index
+                        } else {
+                            library.push(m.clone());
+                            library.len() - 1
+                        };
+                    self.queued_config.macros.retain(|old| old.id != m.id);
+                    self.queued_config.macros.push(m);
+                    self.persist();
+                    self.needs_field_sync = true;
+                    self.message = "Macro read from mouse".into();
                 }
-                self.store.config.macros.retain(|old| old.id != m.id);
-                self.store.config.macros.push(m.clone());
-                self.macro_index = self.store.config.macros.len() - 1;
-                self.queued_config.macros.retain(|old| old.id != m.id);
-                self.queued_config.macros.push(m);
-                self.persist();
-                self.needs_field_sync = true;
-                self.message = "Macro read from mouse".into();
             }
         }
         if next.read_revision != self.read_revision {
@@ -396,9 +439,15 @@ impl Model {
             self.in_flight = None;
             self.dirty_at = None;
             if let Some(mut config) = next.read_config.clone() {
-                for old in &self.store.config.macros {
-                    if !config.macros.iter().any(|m| m.id == old.id) {
-                        config.macros.push(old.clone());
+                // Reading the settings reports does not read the macro bank.
+                // The worker may carry an older copy from the last upload.
+                config.macros = self.store.config.macros.clone();
+                if config.profile == self.store.config.profile {
+                    for (button, saved) in config.buttons.iter_mut().zip(self.store.config.buttons)
+                    {
+                        if *button == [19, 0, 0] && matches!(saved, [19, 255, _]) {
+                            *button = saved;
+                        }
                     }
                 }
                 self.store.config = config.clone();
@@ -413,6 +462,18 @@ impl Model {
             }
         }
         self.status = next;
+        let active = self.status.connected.is_some()
+            && !self.status.reading
+            && !self.write_unconfirmed()
+            && self.in_flight.is_none()
+            && self.dirty_at.is_none()
+            && self.valid
+            && self
+                .status
+                .hardware_profile
+                .is_none_or(|p| p == self.store.config.profile);
+        self.device
+            .configure_playback(active.then_some(&self.store.config));
         if self
             .dirty_at
             .is_some_and(|at| at.elapsed() >= self.edit_delay)
@@ -447,6 +508,14 @@ impl Model {
         let age = self.status.battery_seen.map(|at| at.elapsed().as_secs());
         if let Some(age) = age.filter(|age| *age >= 60) {
             format!("{value}  {state} · last update {}m ago", age / 60)
+        } else if self.status.battery_state == Some(1)
+            && self.status.battery == Some(100)
+            && self
+                .status
+                .battery_unchanged_since
+                .is_some_and(|at| at.elapsed().as_secs() >= 3600)
+        {
+            "100%  Discharging · mouse still reports 100% after 1h".into()
         } else {
             format!("{value}  {state}")
         }

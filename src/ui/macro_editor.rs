@@ -4,6 +4,11 @@ use crate::protocol::{Macro, MacroAction};
 
 #[derive(Default)]
 pub(super) struct Editor {
+    pub picking: bool,
+    pub library: bool,
+    pub phase: usize,
+    pub hide_direction: bool,
+    pub baseline: Option<Macro>,
     pub row: Option<usize>,
     pub advanced: bool,
     pub rename: bool,
@@ -86,6 +91,7 @@ pub(super) fn key_name(key: u8) -> String {
     }
 }
 
+#[cfg(test)]
 pub(super) fn encoded_bytes(m: &Macro) -> usize {
     m.actions
         .iter()
@@ -94,19 +100,128 @@ pub(super) fn encoded_bytes(m: &Macro) -> usize {
 }
 
 impl Ui {
-    pub(super) fn bind_macro(&mut self, slot: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.recording.is_some() || ![0, 1, 2, 6, 7].contains(&slot) {
+    pub(super) fn update_sequence(
+        &mut self,
+        cx: &mut Context<Self>,
+        edit: impl FnOnce(&mut Macro),
+    ) {
+        let mut library = self.model.store.config.macros.clone();
+        let Some(m) = library.get_mut(self.model.macro_index) else {
+            return;
+        };
+        edit(m);
+        if self.commit_macros(library, self.model.macro_index, cx) {
+            cx.notify();
+        }
+    }
+    pub(super) fn choose_kind(&mut self, kind: usize, w: &mut Window, cx: &mut Context<Self>) {
+        if self.recording.is_some() {
             return;
         }
-        if let Some(m) = self.model.store.config.macros.get(self.model.macro_index) {
-            let binding = [18, 0, m.id];
-            if self.model.store.config.buttons[slot] != binding {
-                self.model.store.config.buttons[slot] = binding;
-                self.button_slot = slot;
-                self.sync_button_fields(window, cx);
-                self.discrete(cx);
+        let creating = self.macro_editor.picking || self.model.store.config.macros.is_empty();
+        if creating {
+            let old_len = self.model.store.config.macros.len();
+            self.new_macro(false, w, cx);
+            if self.model.store.config.macros.len() == old_len {
+                return;
             }
+            self.macro_editor.rename = true;
         }
+        self.macro_editor.phase = 0;
+        self.macro_editor.row = None;
+        self.set_editor_error(102, None);
+        self.update_sequence(cx, |m| {
+            if kind == 3 {
+                m.sequence.get_or_insert_with(Default::default);
+                m.mode = 0;
+            } else {
+                if let Some([hold, release]) = m.sequence.take() {
+                    m.actions.extend(hold);
+                    m.actions.extend(release);
+                }
+                m.mode = [0, 2, 1][kind];
+            }
+            m.loops = 1;
+        });
+        if creating {
+            self.macro_editor.baseline = self
+                .model
+                .store
+                .config
+                .macros
+                .get(self.model.macro_index)
+                .cloned();
+        }
+        self.sync_macro_fields(w, cx);
+    }
+    pub(super) fn append_pair(&mut self, key: u8, w: &mut Window, cx: &mut Context<Self>) {
+        let mut library = self.model.store.config.macros.clone();
+        let Some(m) = library.get_mut(self.model.macro_index) else {
+            return;
+        };
+        let actions = m.phase_mut(self.macro_editor.phase);
+        let row = actions.len();
+        actions.extend([false, true].map(|release| MacroAction {
+            key,
+            release,
+            delay: 50,
+        }));
+        if self.commit_macros(library, self.model.macro_index, cx) {
+            self.select_macro_row(row, w, cx);
+        }
+    }
+    pub(super) fn bind_macro(&mut self, slot: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.assign_macro(slot, self.model.macro_index, false, window, cx);
+    }
+    pub(in crate::ui) fn assign_macro(
+        &mut self,
+        slot: usize,
+        index: usize,
+        onboard: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.recording.is_some() || !matches!(slot, 0..=2 | 6 | 7) {
+            return;
+        }
+        let Some(m) = self.model.store.config.macros.get(index) else {
+            return;
+        };
+        if !m.complete()
+            || (onboard && !m.onboard_compatible())
+            || (!onboard
+                && !m
+                    .events()
+                    .all(|a| crate::device::playback::supported(a.key)))
+        {
+            self.macro_editor.error =
+                Some("Finish the sequence and pair each supported press with a release".into());
+            cx.notify();
+            return;
+        }
+        let id = m.id;
+        let binding = if onboard {
+            m.binding(slot)
+        } else {
+            [19, 255, id]
+        };
+        if !onboard
+            && self.model.store.config.buttons[slot] == binding
+            && self
+                .model
+                .confirmed
+                .as_ref()
+                .is_some_and(|c| c.buttons[slot] == binding)
+        {
+            return;
+        }
+        self.model.rebind_macro = Some((slot, id));
+        self.model.store.config.buttons[slot] = binding;
+        self.button_slot = slot;
+        self.macro_editor.error = None;
+        self.set_editor_error(101, None);
+        self.sync_button_fields(window, cx);
+        self.discrete(cx);
     }
     pub(super) fn sync_macro_fields(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.macro_editor.row = None;
@@ -134,7 +249,7 @@ impl Ui {
             let mut ids = std::collections::BTreeSet::new();
             for m in &macros {
                 anyhow::ensure!(ids.insert(m.id), "Macro ID already exists");
-                m.reports()?;
+                m.validate_editor()?;
             }
             Ok(())
         })();
@@ -145,6 +260,15 @@ impl Ui {
         }
         if macros == self.model.store.config.macros {
             return true;
+        }
+        if self.macro_editor.baseline.is_none() {
+            self.macro_editor.baseline = self
+                .model
+                .store
+                .config
+                .macros
+                .get(self.model.macro_index)
+                .cloned();
         }
         self.macro_editor
             .checkpoint(&self.model.store.config.macros, self.model.macro_index);
@@ -170,6 +294,17 @@ impl Ui {
                 .value()
                 .parse()
                 .context("Macro ID must be 0–255")?;
+            let original = self.model.store.config.macros[self.model.macro_index].id;
+            anyhow::ensure!(
+                m.id == original
+                    || !self
+                        .model
+                        .store
+                        .config
+                        .buttons
+                        .contains(&[19, 255, original]),
+                "Unassign this Windows macro before changing its ID"
+            );
             m.name = self.macro_fields[1].read(cx).value().to_string();
             m.loops = self.macro_fields[2]
                 .read(cx)
@@ -184,7 +319,7 @@ impl Ui {
                         && m.id == macros[self.model.macro_index].id),
                 "Macro ID already exists"
             );
-            macros[self.model.macro_index].reports()?;
+            macros[self.model.macro_index].validate_editor()?;
             Ok(macros)
         })();
         match result {
@@ -205,8 +340,18 @@ impl Ui {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.recording = None;
+        if self.recording.is_some()
+            || index >= self.model.store.config.macros.len()
+                && !self.model.store.config.macros.is_empty()
+        {
+            return;
+        }
         self.model.macro_index = index;
+        self.macro_editor.library = false;
+        self.macro_editor.picking = false;
+        self.macro_editor.phase = 0;
+        self.macro_editor.advanced = false;
+        self.macro_editor.baseline = self.model.store.config.macros.get(index).cloned();
         self.macro_editor.row = None;
         self.macro_editor.rename = false;
         self.macro_editor.confirm_delete = false;
@@ -227,7 +372,16 @@ impl Ui {
             return;
         }
         let mut macros = self.model.store.config.macros.clone();
-        let Some(id) = (1..=255).find(|id| !macros.iter().any(|m| m.id == *id)) else {
+        let Some(id) = (1..=255).find(|id| {
+            !macros.iter().any(|m| m.id == *id)
+                && !self
+                    .model
+                    .store
+                    .config
+                    .buttons
+                    .iter()
+                    .any(|b| b[0] == 18 && b[2] == *id)
+        }) else {
             self.macro_editor.error = Some("No unused macro IDs available".into());
             cx.notify();
             return;
@@ -264,7 +418,35 @@ impl Ui {
         if self.recording.is_some() || self.model.macro_index >= macros.len() {
             return;
         }
-        macros.remove(self.model.macro_index);
+        let removed = macros.remove(self.model.macro_index);
+        for (button, default) in self
+            .model
+            .store
+            .config
+            .buttons
+            .iter_mut()
+            .zip(crate::protocol::default_buttons())
+        {
+            if *button == [19, 255, removed.id] {
+                *button = default;
+            }
+        }
+        // A deferred assignment to a draft must not become a real binding
+        // just because the draft was deleted.
+        if !removed.complete() {
+            for (button, old) in self
+                .model
+                .store
+                .config
+                .buttons
+                .iter_mut()
+                .zip(&self.model.queued_config.buttons)
+            {
+                if *button == [18, 0, removed.id] {
+                    *button = *old;
+                }
+            }
+        }
         if self.commit_macros(macros, self.model.macro_index, cx) {
             self.select_macro(self.model.macro_index, window, cx);
         }
@@ -289,6 +471,7 @@ impl Ui {
         let Some((macros, index)) = source.pop() else {
             return;
         };
+        let previous_index = self.model.macro_index;
         let previous = (
             self.model.store.config.macros.clone(),
             self.model.macro_index,
@@ -301,7 +484,11 @@ impl Ui {
         self.macro_editor.expected = Some(macros.clone());
         self.model.store.config.macros = macros;
         self.model.macro_index = index;
+        let baseline = self.macro_editor.baseline.clone();
         self.select_macro(index, window, cx);
+        if previous_index == index {
+            self.macro_editor.baseline = baseline;
+        }
         self.discrete(cx);
     }
 
@@ -320,7 +507,7 @@ impl Ui {
             .config
             .macros
             .get(self.model.macro_index)
-            .and_then(|m| m.actions.get(index))
+            .and_then(|m| m.phase(self.macro_editor.phase).get(index))
         {
             self.macro_editor.row = Some(index);
             for (field, value) in self.macro_fields[3..]
@@ -345,7 +532,7 @@ impl Ui {
             let mut macros = self.model.store.config.macros.clone();
             let action = macros
                 .get_mut(self.model.macro_index)
-                .and_then(|m| m.actions.get_mut(row))
+                .and_then(|m| m.phase_mut(self.macro_editor.phase).get_mut(row))
                 .context("Select an action")?;
             action.key = u8::from_str_radix(
                 self.macro_fields[3]
@@ -361,7 +548,7 @@ impl Ui {
                 .value()
                 .parse()
                 .context("Delay must be 10–50,000 ms, step 10")?;
-            macros[self.model.macro_index].reports()?;
+            macros[self.model.macro_index].validate_editor()?;
             Ok(macros)
         })();
         match result {
@@ -400,13 +587,14 @@ impl Ui {
             cx.notify();
             return;
         };
+        let actions = m.phase_mut(self.macro_editor.phase);
         let index = self
             .macro_editor
             .row
             .map(|row| row + usize::from(after))
-            .unwrap_or(m.actions.len())
-            .min(m.actions.len());
-        m.actions.insert(
+            .unwrap_or(actions.len())
+            .min(actions.len());
+        actions.insert(
             index,
             MacroAction {
                 key,
@@ -432,28 +620,29 @@ impl Ui {
         let Some(m) = macros.get_mut(self.model.macro_index) else {
             return;
         };
-        if row >= m.actions.len() {
+        let actions = m.phase_mut(self.macro_editor.phase);
+        if row >= actions.len() {
             return;
         }
         let mut selected = row;
         match operation {
             "up" if row > 0 => {
-                m.actions.swap(row, row - 1);
+                actions.swap(row, row - 1);
                 selected -= 1;
             }
-            "down" if row + 1 < m.actions.len() => {
-                m.actions.swap(row, row + 1);
+            "down" if row + 1 < actions.len() => {
+                actions.swap(row, row + 1);
                 selected += 1;
             }
             "copy" => {
-                m.actions.insert(row + 1, m.actions[row].clone());
+                actions.insert(row + 1, actions[row].clone());
                 selected += 1;
             }
             "delete" => {
-                m.actions.remove(row);
-                selected = row.min(m.actions.len().saturating_sub(1));
+                actions.remove(row);
+                selected = row.min(actions.len().saturating_sub(1));
             }
-            "clear" => m.actions.clear(),
+            "clear" => actions.clear(),
             _ => return,
         }
         if self.commit_macros(macros, self.model.macro_index, cx) {

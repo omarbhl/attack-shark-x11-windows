@@ -196,7 +196,8 @@ pub fn profile_name(s: &str) -> Result<String> {
         || s.len() > 64
         || s.chars()
             .any(|c| c.is_control() || "\\/:*?\"<>|.".contains(c))
-        || PRESETS.contains(&s)
+        || s.eq_ignore_ascii_case("Custom")
+        || PRESETS.iter().any(|p| p.eq_ignore_ascii_case(s))
     {
         bail!("Use a unique profile name of 1–64 characters, without path punctuation");
     }

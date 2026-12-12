@@ -33,10 +33,10 @@ Overview uses a full-width DPI card above side-by-side Response & Tracking and P
 
 Button assignments has a selected-button inspector, category menus and five-row assignment list with individual recessed dropdowns. Forward sits above Back at their SVG side-button paths. The selected artwork region, callout and row share lavender selection; Advanced retains extra firmware controls.
 
-Macro Studio uses a 248 px library (210 px compact) and flexible editor: name/summary, recording/insertion/history toolbar, recessed sequence, and playback/capacity footer. Library and sequence scroll independently. Advanced replaces the middle pane rather than extending the footer beyond the viewport. Unsupported Test/speed controls are omitted.
+Macro Studio opens a four-card type picker for new definitions. A wrapping timeline shows keys, mouse actions and delays. The editor keeps assignment, Reset and Save together below the timeline. The library provides search and color markers.
 
 The tray popup is 400×450 logical pixels, with smaller work-area adjustments. Brand/Settings sit above the side-view mouse and battery summary; four quick-control tiles, a full-width Open action and separate Quit remain. No Local settings footer is shown. Both tray mouse buttons toggle the popup.
 
 ## Verification
 
-Committed fixture previews: [Overview](images/overview.png) and [Macro Studio](images/macros.png). Full capture sets stay local under ignored `artifacts/`. Native capture helpers disable HID and settings saving; screenshots establish appearance, not physical acceptance. Actual taskbar interaction, mixed-DPI monitors and hardware effects remain in the [manual checklist](implementation-status.md).
+Committed fixture previews: [Overview](images/overview.png) and [earlier Macro Studio layout](images/macros.png). Full capture sets stay local under ignored `artifacts/`. Native capture helpers disable HID and settings saving; screenshots establish appearance, not physical acceptance. Actual taskbar interaction, mixed-DPI monitors and hardware effects remain in the [manual checklist](implementation-status.md).

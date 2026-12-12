@@ -3,6 +3,7 @@ use super::*;
 use crate::protocol::{Macro, MacroAction};
 use std::{collections::BTreeSet, time::Instant};
 
+#[derive(Clone)]
 pub(super) struct Recording {
     pub macro_id: u8,
     pub actions: Vec<MacroAction>,
@@ -50,6 +51,14 @@ impl Recording {
         Ok(())
     }
     pub fn stroke(&mut self, stroke: &Keystroke, release: bool) -> anyhow::Result<()> {
+        // One event can add several modifiers plus the key. Commit it as a
+        // unit so an over-capacity chord never leaves half a press behind.
+        let mut next = self.clone();
+        next.append_stroke(stroke, release)?;
+        *self = next;
+        Ok(())
+    }
+    fn append_stroke(&mut self, stroke: &Keystroke, release: bool) -> anyhow::Result<()> {
         let now = Instant::now();
         for (key, down) in [
             (0xe0, stroke.modifiers.control),
@@ -69,8 +78,11 @@ impl Recording {
     }
     pub fn finished_actions(&self) -> Vec<MacroAction> {
         let mut actions = self.actions.clone();
-        actions.extend(self.held.iter().map(|key| MacroAction {
-            key: *key,
+        // Release ordinary keys before the modifiers that qualify them.
+        let mut held: Vec<_> = self.held.iter().copied().collect();
+        held.sort_by_key(|key| (0xe0..=0xe7).contains(key));
+        actions.extend(held.into_iter().map(|key| MacroAction {
+            key,
             release: true,
             delay: 10,
         }));
@@ -98,8 +110,8 @@ fn hid_key(key: &str) -> Option<u8> {
     }
     Some(match key.as_str() {
         "0" => 0x27,
-        "enter" => 0x28,
-        "escape" => 0x29,
+        "enter" | "return" => 0x28,
+        "escape" | "esc" => 0x29,
         "backspace" => 0x2a,
         "tab" => 0x2b,
         "space" | " " => 0x2c,
@@ -135,6 +147,11 @@ fn hid_key(key: &str) -> Option<u8> {
 impl Ui {
     pub(super) fn toggle_recording(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(recording) = self.recording.take() {
+            if recording.actions.is_empty() {
+                self.macro_editor.error = Some("No keys recorded · previous sequence kept".into());
+                cx.notify();
+                return;
+            }
             if let Some(index) = self
                 .model
                 .store
@@ -144,12 +161,15 @@ impl Ui {
                 .position(|m| m.id == recording.macro_id)
             {
                 let mut candidate = self.model.store.config.macros[index].clone();
-                candidate.actions = recording.finished_actions();
-                match candidate.reports() {
+                *candidate.phase_mut(self.macro_editor.phase) = recording.finished_actions();
+                match candidate.validate_editor() {
                     Ok(_) => {
                         let mut macros = self.model.store.config.macros.clone();
                         macros[index] = candidate;
-                        self.commit_macros(macros, index, cx);
+                        if self.commit_macros(macros, index, cx) {
+                            self.macro_editor.row = None;
+                            self.set_editor_error(102, None);
+                        }
                     }
                     Err(error) => self.model.message = format!("Recording not applied: {error}"),
                 }
@@ -157,6 +177,12 @@ impl Ui {
                 self.model.message = "Recording not applied: the selected macro changed".into();
             }
         } else if let Some(m) = self.model.store.config.macros.get(self.model.macro_index) {
+            if self.model.device.is_reading() {
+                self.macro_editor.error = Some("Wait for the mouse read to finish".into());
+                cx.notify();
+                return;
+            }
+            self.macro_editor.error = None;
             self.recording = Some(Recording::new(m.id));
             self.recording_focus.focus(window, cx);
         }
@@ -170,8 +196,7 @@ impl Ui {
     ) {
         if let Some(recording) = self.recording.as_mut() {
             if let Err(error) = recording.stroke(stroke, release) {
-                self.recording = None;
-                self.model.message = format!("Recording canceled: {error}");
+                self.macro_editor.error = Some(format!("{error} · Stop to keep recorded keys"));
             }
             cx.stop_propagation();
             cx.notify();
