@@ -35,7 +35,7 @@ Button assignments has a selected-button inspector, category menus and five-row 
 
 Macro Studio opens a four-card type picker for new definitions. A wrapping timeline shows keys, mouse actions and delays. The editor keeps assignment, Reset and Save together below the timeline. The library provides search and color markers.
 
-The tray popup is 400×450 logical pixels, with smaller work-area adjustments. Brand/Settings sit above the side-view mouse and battery summary; four quick-control tiles, a full-width Open action and separate Quit remain. No Local settings footer is shown. Both tray mouse buttons toggle the popup.
+The tray popup is 380×365 logical pixels, with smaller work-area adjustments. Brand/Settings sit above the side-view mouse and battery summary; four quick-control tiles, a full-width Open action and separate Quit remain. No Local settings footer is shown. Both tray mouse buttons toggle the popup.
 
 ## Verification
 

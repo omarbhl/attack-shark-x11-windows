@@ -2,6 +2,7 @@ use crate::protocol::Config;
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, path::PathBuf};
+pub const TRAY_COLORS: [u32; 4] = [0xE0E4EB, 0xE8B76A, 0xF06B70, 0xB9A5F5];
 pub const MOUSE_IMAGES: [(usize, &str, &str); 2] = [
     (0, "White", "mouse/white-cropped.png"),
     (2, "Black", "mouse/black-cropped.png"),
@@ -14,6 +15,7 @@ pub struct Store {
     pub profiles: BTreeMap<String, Config>,
     pub close_to_tray: bool,
     pub numeric_tray_icon: bool,
+    pub tray_colors: [u32; 4],
     pub auto_apply: bool,
     pub selected_profile: String,
     pub mouse_image: usize,
@@ -26,6 +28,7 @@ impl Default for Store {
             profiles: BTreeMap::new(),
             close_to_tray: true,
             numeric_tray_icon: false,
+            tray_colors: TRAY_COLORS,
             auto_apply: true,
             selected_profile: "Custom".into(),
             mouse_image: 0,

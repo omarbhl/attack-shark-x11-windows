@@ -13,5 +13,5 @@
     <text x="62" y="578" font-size="18" fill="#9BA2AC">USB / 2.4 GHz · Windows 10 / 11</text>
     <text x="1248" y="603" text-anchor="end" font-size="14" fill="#9BA2AC">Tray UI illustration</text>
   </g>
-  <image x="606" y="98" width="642" height="428" xlink:href="tray-popup.png" clip-path="url(#screen)"/>
+  <image x="606" y="98" width="642" height="428" xlink:href="social-tray.png" clip-path="url(#screen)"/>
 </svg>

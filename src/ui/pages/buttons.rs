@@ -222,9 +222,8 @@ impl Ui {
             })
             .into_any_element()
     }
-    fn button_picture(&self, compact: bool, cx: &Context<Self>) -> Div {
+    fn button_picture(&self, compact: bool, scale: f32, cx: &Context<Self>) -> Div {
         let width = if compact { 260. } else { 360. };
-        let scale = if compact { 0.675 } else { 1. };
         let mut mouse = div()
             .w(px(208. * scale))
             .h(px(400. * scale))
@@ -261,7 +260,7 @@ impl Ui {
         }
         let mut picture = div()
             .w(px(width))
-            .h(px(480.))
+            .h(px(42. + 400. * scale))
             .relative()
             .flex_shrink_0()
             .child(
@@ -310,7 +309,13 @@ impl Ui {
         picture
     }
 
-    pub(in crate::ui) fn button_controls(&self, cx: &Context<Self>, compact: bool) -> Div {
+    pub(in crate::ui) fn button_controls(
+        &self,
+        cx: &Context<Self>,
+        compact: bool,
+        height: f32,
+    ) -> Div {
+        let tight = height < 740.;
         let slot = self.model.store.config.buttons[self.button_slot];
         let name = SLOTS
             .iter()
@@ -322,7 +327,7 @@ impl Ui {
             .find(|(id, _, _)| *id == self.button_slot)
             .map(|(_, _, subtitle)| *subtitle)
             .unwrap_or("ADDITIONAL FIRMWARE SLOT");
-        let mut categories = div().flex().gap(px(6.));
+        let mut categories = div().flex().gap(px(if compact { 4. } else { 6. }));
         for (group, &(id, label, symbol)) in CATEGORIES.iter().enumerate() {
             categories = categories.child(
                 div()
@@ -345,13 +350,15 @@ impl Ui {
                                         .flex()
                                         .items_center()
                                         .gap(px(4.))
-                                        .child(icon(symbol, 12.).text_color(rgb(
-                                            if category(slot[0]) == Some(group) {
-                                                LAVENDER
-                                            } else {
-                                                FROST
-                                            },
-                                        )))
+                                        .when(!compact, |d| {
+                                            d.child(icon(symbol, 12.).text_color(rgb(
+                                                if category(slot[0]) == Some(group) {
+                                                    LAVENDER
+                                                } else {
+                                                    FROST
+                                                },
+                                            )))
+                                        })
                                         .child(text(label).text_size(px(11.))),
                                 ),
                             self.button_slot,
@@ -368,7 +375,7 @@ impl Ui {
                         .rounded_full()
                         .h(px(30.))
                         .px(px(9.))
-                        .child(icon("macro", 12.))
+                        .when(!compact, |b| b.child(icon("macro", 12.)))
                         .child(text("Macro").text_size(px(11.)))
                         .when(matches!(slot[0], 18 | 19), |b| {
                             b.bg(selected_fill()).border_color(rgb(LAVENDER_DEEP))
@@ -379,9 +386,15 @@ impl Ui {
                 ),
             );
         }
-        let mut inspector = panel()
-            .p(px(if compact { 16. } else { 20. }))
-            .gap(px(if compact { 10. } else { 12. }))
+        let inspector = panel()
+            .p(px(if tight {
+                10.
+            } else if compact {
+                14.
+            } else {
+                16.
+            }))
+            .gap(px(if tight { 6. } else { 10. }))
             .child(
                 row()
                     .child(
@@ -430,12 +443,14 @@ impl Ui {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(7.))
-                    .child(
-                        text("Assigned action")
-                            .text_size(px(11.))
-                            .text_color(rgb(FROST)),
-                    )
+                    .gap(px(5.))
+                    .when(!tight, |d| {
+                        d.child(
+                            text("Assigned action")
+                                .text_size(px(11.))
+                                .text_color(rgb(FROST)),
+                        )
+                    })
                     .child(
                         self.assignment_menu(
                             assignment_trigger("button-action")
@@ -468,31 +483,52 @@ impl Ui {
                     ),
             )
             .child(categories);
-        if (self.button_options_open || matches!(slot[0], 17 | 18)) && slot[0] != 19 {
-            inspector = inspector.child(
-                div().flex().gap(px(12.)).children(
-                    [
-                        "Modifier mask · Ctrl 1 / Shift 2 / Alt 4 / Win 8",
-                        "HID usage / macro ID",
-                    ]
-                    .into_iter()
-                    .enumerate()
-                    .map(|(i, label)| {
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .gap(px(6.))
-                            .child(text(label).text_size(px(10.)).text_color(rgb(MUTED)))
-                            .child(Input::new(&self.button_fields[i]).aria_label(label))
-                    }),
-                ),
-            );
+        let parameters = (self.button_options_open || matches!(slot[0], 17 | 18)) && slot[0] != 19;
+        let extra_height =
+            if parameters { 88. } else { 0. } + if self.button_options_open { 68. } else { 0. };
+        let scale =
+            ((height - 272. - extra_height) / 400.).clamp(0.50, if compact { 0.675 } else { 1. });
+        let mut diagram = div()
+            .w(px(if compact { 260. } else { 360. }))
+            .flex_shrink_0()
+            .flex()
+            .flex_col()
+            .gap(px(if tight { 7. } else { 10. }))
+            .child(self.button_picture(compact, scale, cx));
+        if parameters {
+            diagram = diagram
+                .child(
+                    div().flex().gap(px(12.)).children(
+                        ["Modifier mask", "HID usage / macro ID"]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, label)| {
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(6.))
+                                    .child(text(label).text_size(px(10.)).text_color(rgb(MUTED)))
+                                    .child(Input::new(&self.button_fields[i]).aria_label(label))
+                            }),
+                    ),
+                )
+                .child(
+                    text("Ctrl 1   ·   Shift 2   ·   Alt 4   ·   Win 8")
+                        .text_size(px(11.))
+                        .text_color(rgb(FROST)),
+                );
         }
         let mut list = panel()
-            .p(px(if compact { 16. } else { 20. }))
-            .gap(px(if compact { 6. } else { 8. }))
+            .p(px(if tight {
+                10.
+            } else if compact {
+                14.
+            } else {
+                16.
+            }))
+            .gap(px(if tight { 4. } else { 7. }))
             .child(
                 row()
                     .mb(px(4.))
@@ -503,9 +539,13 @@ impl Ui {
                             .gap(px(8.))
                             .child(icon("layers", 16.))
                             .child(
-                                text("Button Assignment List")
-                                    .text_size(px(14.))
-                                    .font_weight(FontWeight::SEMIBOLD),
+                                text(if compact {
+                                    "Assignments"
+                                } else {
+                                    "Button Assignment List"
+                                })
+                                .text_size(px(14.))
+                                .font_weight(FontWeight::SEMIBOLD),
                             ),
                     )
                     .child(
@@ -545,7 +585,7 @@ impl Ui {
             list = list.child(
                 row()
                     .gap(px(8.))
-                    .h(px(if compact { 34. } else { 40. }))
+                    .h(px(if tight { 32. } else { 40. }))
                     .pl(px(4.))
                     .pr(px(8.))
                     .rounded(px(10.))
@@ -560,7 +600,7 @@ impl Ui {
                             .ghost()
                             .flex_1()
                             .min_w_0()
-                            .h(px(if compact { 30. } else { 36. }))
+                            .h(px(if tight { 28. } else { 36. }))
                             .px(px(8.))
                             .justify_start()
                             .child(
@@ -601,7 +641,7 @@ impl Ui {
             );
         }
         if self.button_options_open {
-            list = list
+            diagram = diagram
                 .child(
                     text("Additional firmware slots")
                         .text_size(px(11.))
@@ -619,14 +659,14 @@ impl Ui {
             .flex()
             .items_start()
             .gap(px(if compact { 16. } else { 24. }))
-            .child(self.button_picture(compact, cx))
+            .child(diagram)
             .child(
                 div()
                     .flex_1()
                     .min_w_0()
                     .flex()
                     .flex_col()
-                    .gap(px(14.))
+                    .gap(px(if tight { 10. } else { 14. }))
                     .child(inspector)
                     .child(list),
             )

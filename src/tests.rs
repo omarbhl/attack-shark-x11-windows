@@ -245,6 +245,7 @@ fn profiles_presets_atomic_storage_migration_and_corrupt_data_preservation() {
     let mut s = Store::default();
     assert!(!s.numeric_tray_icon);
     s.numeric_tray_icon = true;
+    s.tray_colors = [0xABCDEF, 0xFFBB55, 0xCC1122, 0x11BB77];
     s.mouse_image = 2;
     s.profiles.insert("Test".into(), s.config.clone());
     s.save_to(&path).unwrap();
@@ -252,14 +253,20 @@ fn profiles_presets_atomic_storage_migration_and_corrupt_data_preservation() {
     assert_eq!(got.config, s.config);
     assert_eq!(got.profiles, s.profiles);
     assert!(got.numeric_tray_icon);
+    assert_eq!(got.tray_colors, s.tray_colors);
     assert!(got.side_artwork().contains("black"));
     let mut value = serde_json::to_value(&s).unwrap();
     value.as_object_mut().unwrap().remove("numeric_tray_icon");
+    value.as_object_mut().unwrap().remove("tray_colors");
     value["version"] = 1.into();
     value["config"]["dpi"] = serde_json::json!([400, 800, 1600, 3200, 6400]);
     std::fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
     assert_eq!(Store::load_from(&path).unwrap().config.active_stages, 31);
     assert!(!Store::load_from(&path).unwrap().numeric_tray_icon);
+    assert_eq!(
+        Store::load_from(&path).unwrap().tray_colors,
+        crate::profiles::TRAY_COLORS
+    );
     std::fs::write(&path, b"broken").unwrap();
     assert!(Store::load_from(&path).is_err());
     assert_eq!(std::fs::read(&path).unwrap(), b"broken");
@@ -308,8 +315,38 @@ fn renamed_app_migrates_settings_without_overwriting_existing_or_corrupt_files()
 }
 
 #[test]
+fn custom_percentage_colors_leave_logo_and_unknown_states_alone() {
+    use crate::icon::{TrayState::*, tray_icon};
+    let palette = [0x123456, 0x345678, 0x987654, 0xBC1234];
+    for (state, i) in [
+        (Level(0), 2),
+        (Level(5), 2),
+        (Level(6), 1),
+        (Level(20), 1),
+        (Level(21), 0),
+        (Level(100), 0),
+        (Charging(Some(17)), 3),
+    ] {
+        assert_eq!(state.percentage_color(palette), Some(palette[i]));
+        assert_ne!(
+            tray_icon(state, true, palette).unwrap(),
+            tray_icon(state, true, crate::profiles::TRAY_COLORS).unwrap()
+        );
+        assert_eq!(
+            tray_icon(state, false, palette).unwrap(),
+            tray_icon(state, false, crate::profiles::TRAY_COLORS).unwrap()
+        );
+    }
+    for state in [Disconnected, Unknown, Charging(None)] {
+        assert_eq!(state.percentage_color(palette), None);
+    }
+}
+
+#[test]
 fn all_tray_battery_artwork_and_state_assets_render() {
-    use crate::icon::{TrayState, tray_icon};
+    use crate::icon::TrayState;
+    let tray_icon =
+        |state, numeric| crate::icon::tray_icon(state, numeric, crate::profiles::TRAY_COLORS);
     assert_ne!(
         tray_icon(TrayState::Level(87), false).unwrap(),
         tray_icon(TrayState::Level(87), true).unwrap()

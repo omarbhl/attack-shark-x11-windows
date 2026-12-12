@@ -20,7 +20,17 @@ pub struct DeviceEntry {
     pub caps: crate::platform::HidCapabilities,
 }
 #[derive(Clone, Default, Debug)]
+pub struct RecoveryStats {
+    pub timeouts: u64,
+    pub verified: u64,
+    pub retries: u64,
+    pub reopens: u64,
+    pub unexpected: u64,
+    pub unresolved: u64,
+}
+#[derive(Clone, Default, Debug)]
 pub struct Status {
+    pub recovery: RecoveryStats,
     pub devices: Vec<DeviceEntry>,
     pub connection_revision: u64,
     pub connected: Option<DeviceEntry>,
@@ -68,9 +78,12 @@ impl Controller {
         self.worker.shared.lock().unwrap().job.take()
     }
     pub fn new() -> Self {
+        Self::start(false)
+    }
+    fn start(verification_only: bool) -> Self {
         let shared = Arc::new(Mutex::new(Shared {
             player: Default::default(),
-            verification_only: false,
+            verification_only,
             verification_logical_writes: false,
             status: Status {
                 message: "Searching for Attack Shark X11…".into(),
@@ -119,9 +132,7 @@ impl Controller {
     /// Diagnostic worker: no background lighting or unrelated setting writes.
     #[allow(dead_code)]
     pub fn new_for_verification() -> Self {
-        let controller = Self::new();
-        controller.worker.shared.lock().unwrap().verification_only = true;
-        controller
+        Self::start(true)
     }
     #[allow(dead_code)]
     pub fn use_logical_lengths_for_verification(&self) -> anyhow::Result<()> {
@@ -418,6 +429,13 @@ fn read_input(link: &Link, buffer: &mut [u8], wait: bool) -> anyhow::Result<usiz
     }
     Ok(0)
 }
+fn sync_on_connect(shared: &mut Shared) {
+    if !shared.verification_only && !shared.selection_changed && shared.read.is_none() {
+        shared.read = Some((0, 0));
+        shared.status.reading = true;
+    }
+}
+
 fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
     crate::diagnostics::event("DEVICE", "HID worker started");
     let mut api = match HidApi::new() {
@@ -608,10 +626,12 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                                 info.pid, info.path
                             ),
                         );
-                        change(&s, |v| {
-                            v.connected = Some(info.clone());
-                            v.connection_revision += 1;
-                        });
+                        {
+                            let mut shared = s.lock().unwrap_or_else(|e| e.into_inner());
+                            shared.status.connected = Some(info.clone());
+                            shared.status.connection_revision += 1;
+                            sync_on_connect(&mut shared);
+                        }
                         message(&s, format!("Connected: {}", info.name));
                         link = Some(Link {
                             channels: std::cell::RefCell::new(Some(HidChannels {
@@ -1003,10 +1023,7 @@ fn read_with_recovery<T>(
     active()?;
     match result {
         Ok(value) => Ok(value),
-        Err(error)
-            if error.is::<crate::settings_read::InvalidSettings>()
-                || error.is::<crate::settings_read::WrongSlot>() =>
-        {
+        Err(error) if !error.is::<hidapi::HidError>() && !error.is::<std::io::Error>() => {
             Err(error)
         }
         Err(error) => {
@@ -1014,7 +1031,7 @@ fn read_with_recovery<T>(
                 "READ_RECOVERY",
                 format!("Read failed: {error:#}; reopening same-device channels once"),
             );
-            message(shared, "Recovering mouse settings connection…".into());
+            change(shared, |v| v.recovery.reopens += 1);
             l.recover()?;
             active()?;
             // Restart authorization and the entire read; never reuse a partial snapshot.
@@ -1043,7 +1060,9 @@ fn send(
         "Verification worker permits only assignment and macro writes"
     );
     let mut retry = false;
-    retry_missing_ack(id, batch, || {
+    let mut missed_ack = false;
+    let started = l.now();
+    let outcome = retry_missing_ack(id, batch, || {
         let (blocked, active) = {
             let shared = s.lock().unwrap_or_else(|e| e.into_inner());
             (shared.status.write_blocked, shared.status.hardware_profile)
@@ -1058,49 +1077,45 @@ fn send(
                 }
             }
         }
-        let is_retry = retry;
-        if retry {
-            anyhow::ensure!(
-                !stop.load(Ordering::Relaxed)
-                    && !s
-                        .lock()
-                        .unwrap_or_else(|e| e.into_inner())
-                        .selection_changed,
-                "Connection selection changed or application is closing"
-            );
-            crate::diagnostics::event(
-                "RECOVERY",
-                format!(
-                    "batch={batch} report={id:02X} reopening the same HID channels before the one permitted retry"
-                ),
-            );
-            message(s, "Reopening mouse connection after missing ACK…".into());
-            l.recover()?;
-            if verify_after_timeout(l, report, s, stop, batch, "after-reopen")? {
-                return Ok(());
-            }
+        if !matches!(id, 4 | 5 | 6) {
+            return send_once(l, report, s, stop, batch);
         }
+        let phase = if retry {
+            change(s, |v| v.recovery.retries += 1);
+            "after-retry"
+        } else {
+            "same-connection"
+        };
         retry = true;
-        let result = if !is_retry && matches!(id, 4 | 5 | 6) {
-            let result =
-                send_once_with_deadline(l, report, s, stop, batch, Duration::from_millis(250));
-            if result.as_ref().is_err_and(|error| error.is::<AckTimeout>())
-                && verify_after_timeout(l, report, s, stop, batch, "same-connection")?
-            {
+        let result = send_once_with_deadline(l, report, s, stop, batch, Duration::from_millis(250));
+        if result.as_ref().is_err_and(|e| e.is::<AckTimeout>()) {
+            missed_ack = true;
+            if verify_after_timeout(l, report, s, stop, batch, phase)? {
                 return Ok(());
             }
-            result
-        } else {
-            send_once(l, report, s, stop, batch)
-        };
-        if is_retry
-            && result.as_ref().is_err_and(|error| error.is::<AckTimeout>())
-            && verify_after_timeout(l, report, s, stop, batch, "after-retry")?
-        {
-            return Ok(());
         }
         result
-    })
+    });
+    if missed_ack {
+        if outcome.is_err() {
+            change(s, |v| v.recovery.unresolved += 1);
+        }
+        let totals = s
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .status
+            .recovery
+            .clone();
+        crate::diagnostics::event(
+            "ACK_RECOVERY",
+            format!(
+                "batch={batch} report={id:02X} confirmed={} elapsed_ms={} session={totals:?}",
+                outcome.is_ok(),
+                l.now().duration_since(started).as_millis()
+            ),
+        );
+    }
+    outcome
 }
 fn verify_after_timeout(
     l: &impl CommandIo,
@@ -1130,7 +1145,13 @@ fn verify_after_timeout(
         "VERIFY",
         format!("batch={batch} report={:02X} phase={phase} begin", report[0]),
     );
-    let result = l.verify_setting(report);
+    // A valid mismatch means the link is responsive. Only I/O failures
+    // justify a reopen, and only once per command.
+    let result = if phase == "same-connection" {
+        read_with_recovery(l, shared, stop, || l.verify_setting(report))
+    } else {
+        l.verify_setting(report)
+    };
     anyhow::ensure!(
         active(),
         "Connection selection changed or application is closing"
@@ -1138,6 +1159,7 @@ fn verify_after_timeout(
     match result {
         Ok(true) => {
             l.set_last_ack(l.now());
+            change(shared, |v| v.recovery.verified += 1);
             crate::diagnostics::event(
                 "READBACK_CONFIRMED",
                 format!(
@@ -1167,7 +1189,7 @@ fn verify_after_timeout(
                     report[0]
                 ),
             );
-            Ok(false)
+            Err(error)
         }
     }
 }
@@ -1236,6 +1258,14 @@ fn send_once_with_deadline(
             incoming(s, i);
         }
     }
+    // A physical profile notification may have arrived during the drain.
+    anyhow::ensure!(
+        !s.lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .status
+            .write_blocked,
+        "Active profile changed before write"
+    );
     let mut padded = report.to_vec();
     if l.feature_len() > 0 {
         if l.feature_len() < report.len() {
@@ -1287,7 +1317,20 @@ fn send_once_with_deadline(
         }
         let mut b = [0; 128];
         let n = l.read(&mut b, true)?;
-        if let Some(input) = received(&b[..n]) {
+        let input = received(&b[..n]);
+        if n > 0 && (input.is_none() || matches!(&input,Some(Input::Ack(id,_)) if *id!=report[0])) {
+            change(s, |v| v.recovery.unexpected += 1);
+            crate::diagnostics::event(
+                "UNEXPECTED_EVENT",
+                format!(
+                    "batch={batch} expected={:02X} elapsed_ms={} bytes={:02X?}",
+                    report[0],
+                    l.now().duration_since(start).as_millis(),
+                    &b[..n.min(5)]
+                ),
+            );
+        }
+        if let Some(input) = input {
             if let Input::Ack(id, ok) = input {
                 crate::diagnostics::event(
                     "ACK",
@@ -1312,6 +1355,7 @@ fn send_once_with_deadline(
         !stop.load(Ordering::Relaxed),
         "Application closing; write remains unconfirmed"
     );
+    change(s, |v| v.recovery.timeouts += 1);
     crate::diagnostics::event(
         "TIMEOUT",
         format!(

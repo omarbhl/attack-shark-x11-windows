@@ -193,7 +193,9 @@ pub fn asset(path: &str) -> Option<Vec<u8>> {
         "ui/dpi-dial.png" => Some(rasterize(include_bytes!("../../assets/ui/dpi-dial.svg"))),
         "ui/mouse-halo.png" => Some(rasterize(include_bytes!("../../assets/ui/mouse-halo.svg"))),
         "ui/tray-panel.png" => Some(rasterize(include_bytes!("../../assets/ui/tray-panel.svg"))),
-        "ui/tray-caret.svg" => Some(include_bytes!("../../assets/ui/tray-caret.svg").to_vec()),
+        "ui/arrow-up-right.svg" => {
+            Some(include_bytes!("../../assets/ui/arrow-up-right.svg").to_vec())
+        }
         "ui/power.svg" => Some(include_bytes!("../../assets/ui/power.svg").to_vec()),
         "ui/external.svg" => Some(include_bytes!("../../assets/ui/external.svg").to_vec()),
         "ui/home.svg" => Some(include_bytes!("../../assets/ui/home.svg").to_vec()),

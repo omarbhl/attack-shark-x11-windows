@@ -162,6 +162,27 @@ fn macro_reads_wait_until_pending_edits_are_finished() {
     assert!(m.device.take_test_job().is_none());
 }
 #[test]
+fn sync_keeps_the_latest_edit_and_preserves_unedited_mouse_fields() {
+    let mut m = connected();
+    m.set_polling_rate(500);
+    m.set_polling_rate(125);
+    let mut next = m.status.clone();
+    next.read_revision = 1;
+    next.read_config = Some(Config {
+        debounce: 16,
+        polling: 1000,
+        ..Default::default()
+    });
+    m.update_status(next, |_| {});
+    assert_eq!(m.store.config.debounce, 16);
+    assert_eq!(m.store.config.polling, 125);
+    assert_eq!(m.queued_config.polling, 1000);
+    assert!(m.dirty_at.is_some());
+    expire(&mut m);
+    m.apply();
+    assert!(m.in_flight.is_some());
+}
+#[test]
 fn rapid_edits_wait_for_ack_then_send_only_the_latest_configuration() {
     let mut m = connected();
     m.select_stage(2);

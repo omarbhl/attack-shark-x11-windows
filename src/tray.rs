@@ -24,7 +24,7 @@ pub struct Runtime {
     popup: Option<Entity<TrayPopup>>,
     popup_window: Option<AnyWindowHandle>,
     pub signature: String,
-    icon_state: (crate::icon::TrayState, bool),
+    icon_state: (crate::icon::TrayState, bool, Option<u32>),
     instance: platform::Instance,
     ui_initialized: bool,
     bounds: Option<WindowBounds>,
@@ -50,6 +50,7 @@ fn with_model(cx: &mut App, update: impl FnOnce(&mut Model, &mut App)) {
 }
 pub fn install(model: Model, instance: platform::Instance, cx: &mut App) -> anyhow::Result<()> {
     let numeric = model.store.numeric_tray_icon;
+    let colors = model.store.tray_colors;
     cx.set_global(Runtime {
         model,
         instance,
@@ -59,7 +60,7 @@ pub fn install(model: Model, instance: platform::Instance, cx: &mut App) -> anyh
         popup: None,
         popup_window: None,
         signature: String::new(),
-        icon_state: (crate::icon::TrayState::Disconnected, numeric),
+        icon_state: (crate::icon::TrayState::Disconnected, numeric, None),
         ui_initialized: false,
         bounds: None,
     });
@@ -80,10 +81,11 @@ pub fn install(model: Model, instance: platform::Instance, cx: &mut App) -> anyh
     cx.on_action(|_: &ToggleAutorun, cx| with_model(cx, |model, _| model.toggle_autorun()));
     cx.on_action(|_: &Quit, cx| {
         crate::diagnostics::event("APP", "Tray/app Quit requested");
+        close_popup(cx);
         if let Some(tray) = cx.global::<Runtime>().tray.clone() {
             let _ = tray.close(cx);
         }
-        cx.quit();
+        cx.defer(|cx| cx.quit());
     });
     cx.on_action(|_: &OpenLogs, cx| {
         if let Err(error) = crate::diagnostics::open_folder() {
@@ -140,6 +142,7 @@ pub fn install(model: Model, instance: platform::Instance, cx: &mut App) -> anyh
         .icon(crate::icon::tray_icon(
             crate::icon::TrayState::Disconnected,
             numeric,
+            colors,
         )?)
         .tooltip("AttackShark X11 Windows")
         .on_activate(ShowPopup)
@@ -262,9 +265,15 @@ pub fn refresh(cx: &mut App) {
     let model = runtime.active_model(cx);
     let icon_state = crate::icon::TrayState::from_status(&model.status);
     let numeric = model.store.numeric_tray_icon;
-    let icon_changed = runtime.icon_state != (icon_state, numeric);
+    let colors = model.store.tray_colors;
+    let icon_key = (
+        icon_state,
+        numeric,
+        icon_state.percentage_color(colors).filter(|_| numeric),
+    );
+    let icon_changed = runtime.icon_state != icon_key;
     let key = format!(
-        "{:?}-{}-{:?}-{:?}-{}-{}-{}",
+        "{:?}-{}-{:?}-{:?}-{}-{}-{}-{colors:?}",
         icon_state,
         model.battery_label(),
         model.status.connected.as_ref().map(|d| &d.path),
@@ -285,11 +294,11 @@ pub fn refresh(cx: &mut App) {
     cx.global_mut::<Runtime>().signature = key;
     if let Some(tray) = tray {
         if icon_changed {
-            match crate::icon::tray_icon(icon_state, numeric)
+            match crate::icon::tray_icon(icon_state, numeric, colors)
                 .and_then(|icon| tray.set_icon(icon, cx).map_err(Into::into))
             {
                 Ok(()) => {
-                    cx.global_mut::<Runtime>().icon_state = (icon_state, numeric);
+                    cx.global_mut::<Runtime>().icon_state = icon_key;
                     crate::diagnostics::event(
                         "TRAY",
                         format!("Icon state: {icon_state:?}, numeric={numeric}"),
@@ -349,7 +358,7 @@ pub fn show_popup(cx: &mut App) {
     }
     init_ui(cx);
     let snapshot = Snapshot::from_model(cx.global::<Runtime>().active_model(cx));
-    let (bounds, caret, below) = platform::tray_popup_bounds(cx);
+    let bounds = platform::tray_popup_bounds(cx);
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         titlebar: None,
@@ -366,7 +375,7 @@ pub fn show_popup(cx: &mut App) {
     let mut popup_view = None;
     let opened = cx.open_window(options, |window, cx| {
         window.set_window_title("AttackShark X11 Windows quick controls");
-        let popup = cx.new(|cx| TrayPopup::new(snapshot, caret, below, window, cx));
+        let popup = cx.new(|cx| TrayPopup::new(snapshot, window, cx));
         popup_view = Some(popup.clone());
         popup
     });
@@ -377,12 +386,10 @@ pub fn show_popup(cx: &mut App) {
             runtime.popup_window = Some(window);
             runtime.popup = popup_view;
             let _ = window.update(cx, |_, window, _| {
-                platform::remove_popup_frame(window, caret, below);
+                platform::remove_popup_frame(window);
                 window.activate_window();
                 // Hidden Windows windows acquire their final client size on activation.
-                window.on_next_frame(move |window, _| {
-                    platform::remove_popup_frame(window, caret, below)
-                });
+                window.on_next_frame(move |window, _| platform::remove_popup_frame(window));
                 window.refresh();
             });
             crate::diagnostics::event("TRAY", "Popup created on demand");
@@ -464,7 +471,7 @@ mod tests {
                 popup: None,
                 popup_window: None,
                 signature: String::new(),
-                icon_state: (crate::icon::TrayState::Disconnected, false),
+                icon_state: (crate::icon::TrayState::Disconnected, false, None),
                 ui_initialized: false,
                 bounds: None,
             });

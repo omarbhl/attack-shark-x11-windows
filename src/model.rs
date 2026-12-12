@@ -34,6 +34,49 @@ pub struct Model {
     pub macro_index: usize,
     pub rebind_macro: Option<(usize, u8)>,
 }
+// Only carry edits made against the same bank. Untouched fields always come
+// from the mouse, even when they share a report with a pending change.
+fn merge_pending(current: &mut Config, before: &Config, draft: &Config) {
+    macro_rules! merge {
+        ($($field:ident),*) => { $(if before.$field != draft.$field {
+            current.$field=draft.$field;
+        })* };
+    }
+    merge!(
+        stage,
+        active_stages,
+        indicator,
+        profile_count,
+        polling,
+        mode,
+        rgb,
+        brightness,
+        speed,
+        angle_snap,
+        ripple,
+        debounce,
+        sleep,
+        deep_sleep
+    );
+    fn merge_array<T: Copy + PartialEq, const N: usize>(
+        out: &mut [T; N],
+        old: &[T; N],
+        new: &[T; N],
+    ) {
+        for i in 0..N {
+            if old[i] != new[i] {
+                out[i] = new[i];
+            }
+        }
+    }
+    merge_array(&mut current.dpi, &before.dpi, &draft.dpi);
+    merge_array(
+        &mut current.stage_colors,
+        &before.stage_colors,
+        &draft.stage_colors,
+    );
+    merge_array(&mut current.buttons, &before.buttons, &draft.buttons);
+}
 impl Model {
     pub fn new() -> Self {
         let loaded = if cfg!(test) {
@@ -437,7 +480,7 @@ impl Model {
         if next.read_revision != self.read_revision {
             self.read_revision = next.read_revision;
             self.in_flight = None;
-            self.dirty_at = None;
+            let pending = self.dirty_at.take();
             if let Some(mut config) = next.read_config.clone() {
                 // Reading the settings reports does not read the macro bank.
                 // The worker may carry an older copy from the last upload.
@@ -450,13 +493,21 @@ impl Model {
                         }
                     }
                 }
-                self.store.config = config.clone();
+                let before_read = std::mem::replace(&mut self.queued_config, config.clone());
+                if pending.is_some()
+                    && !self.write_unconfirmed()
+                    && self.valid
+                    && config.profile == self.store.config.profile
+                    && config.profile == before_read.profile
+                {
+                    merge_pending(&mut config, &before_read, &self.store.config);
+                    self.dirty_at = pending;
+                }
+                self.store.config = config;
                 self.store.selected_profile = "Custom".into();
                 self.lighting_before_off = None;
-                self.queued_config = config;
                 self.valid = true;
                 self.in_flight = None;
-                self.dirty_at = None;
                 self.persist();
                 self.needs_field_sync = true;
             }

@@ -24,6 +24,7 @@ pub(crate) struct Snapshot {
     connection: &'static str,
     connection_icon: &'static str,
     battery: String,
+    percentage_color: u32,
     battery_percent: Option<u8>,
     battery_state: &'static str,
     battery_visual: crate::ui::battery::BatteryVisual,
@@ -45,7 +46,7 @@ impl Snapshot {
         let (connection, connection_icon, connection_color) = match &model.status.connected {
             None => ("Disconnected", "radio", SILVER),
             Some(d) if d.wired => ("USB wired", "usb", WIRED),
-            Some(_) => ("2.4 GHz wireless", "radio", WIRELESS),
+            Some(_) => ("2.4 GHz", "radio", WIRELESS),
         };
         let battery_state = match state {
             TrayState::Disconnected => "Not connected",
@@ -85,6 +86,9 @@ impl Snapshot {
             connection,
             connection_icon,
             battery,
+            percentage_color: state
+                .percentage_color(model.store.tray_colors)
+                .unwrap_or(SILVER),
             battery_percent: model.status.battery.filter(|_| battery_visual.available),
             battery_state,
             battery_visual,
@@ -95,8 +99,6 @@ impl Snapshot {
 pub(crate) struct TrayPopup {
     pub(crate) snapshot: Snapshot,
     focus: FocusHandle,
-    caret: f32,
-    caret_below: bool,
     background: Option<std::sync::Arc<RenderImage>>,
     artwork: Option<std::sync::Arc<RenderImage>>,
 }
@@ -119,13 +121,7 @@ fn prepare_artwork(path: &str, cx: &App) -> Option<std::sync::Arc<RenderImage>> 
     }
 }
 impl TrayPopup {
-    pub(crate) fn new(
-        snapshot: Snapshot,
-        caret: f32,
-        caret_below: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
+    pub(crate) fn new(snapshot: Snapshot, window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Decode before the native popup is shown; resource-backed images load asynchronously.
         let background =
             crate::ui::theme::asset("ui/tray-panel.png").and_then(|bytes| decode_png(bytes, cx));
@@ -143,8 +139,6 @@ impl TrayPopup {
         Self {
             snapshot,
             focus,
-            caret,
-            caret_below,
             background,
             artwork,
         }
@@ -172,14 +166,14 @@ impl TrayPopup {
             .ghost()
             .flex_1()
             .min_w_0()
-            .h(px(if compact { 72. } else { 76. }))
-            .p(px(if compact { 6. } else { 8. }))
-            .rounded(px(16.))
+            .h(px(if compact { 72. } else { 82. }))
+            .p(px(4.))
+            .rounded(px(13.))
             .border_1()
             .border_color(rgba(BORDER))
             .bg(glass_fill())
             .when(accented, |b| {
-                b.bg(selected_fill()).border_color(rgb(LAVENDER))
+                b.bg(selected_fill()).border_color(rgb(LAVENDER)).border_2()
             })
             .shadow(glass_shadows())
             .disabled(!enabled)
@@ -190,17 +184,22 @@ impl TrayPopup {
                     .flex_col()
                     .items_center()
                     .gap_1()
-                    .child(symbol_icon(symbol, 20.).text_color(rgb(if accented {
+                    .child(symbol_icon(symbol, 21.).text_color(rgb(if accented {
                         LAVENDER
                     } else {
                         FROST
                     })))
-                    .child(label(title).text_size(px(12.)).line_height(px(14.)))
+                    .child(
+                        label(title)
+                            .text_color(rgb(FROST))
+                            .text_size(px(11.))
+                            .line_height(px(14.)),
+                    )
                     .child(
                         label(value)
                             .font_family(MONO_FONT)
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_size(px(13.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_size(px(if id == "quick-polling" { 13. } else { 15. }))
                             .line_height(px(16.))
                             .text_color(rgb(if accented { LAVENDER_HIGHLIGHT } else { SNOW })),
                     ),
@@ -220,18 +219,19 @@ fn symbol_icon(name: &str, size: f32) -> Svg {
 impl Render for TrayPopup {
     fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let s = &self.snapshot;
-        let compact = window.viewport_size().height < px(430.);
+        let compact =
+            window.viewport_size().height < px(360.) || window.viewport_size().width < px(360.);
         let header = div()
-            .h(px(44.))
+            .h(px(32.))
             .text_color(rgb(INK))
             .flex()
             .items_center()
-            .gap_3()
+            .gap(px(7.))
             .child(
                 svg()
                     .path("attackshark-x11-windows-white.svg")
-                    .w(px(60.))
-                    .h(px(34.))
+                    .w(px(50.))
+                    .h(px(29.))
                     .text_color(rgb(INK)),
             )
             .child(
@@ -239,17 +239,18 @@ impl Render for TrayPopup {
                     .flex_1()
                     .flex()
                     .flex_col()
-                    .gap_1()
+                    .gap(px(2.))
                     .child(
                         label("AttackShark X11")
-                            .text_size(px(22.))
-                            .line_height(px(26.))
-                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_size(px(17.))
+                            .line_height(px(19.))
+                            .font_weight(FontWeight::BOLD)
                             .italic(),
                     )
                     .child(
-                        label("W I N D O W S   S T U D I O")
-                            .text_size(px(9.))
+                        label("W I N D O W S    S T U D I O")
+                            .text_size(px(8.))
+                            .line_height(px(10.))
                             .text_color(rgb(SILVER)),
                     ),
             )
@@ -257,117 +258,138 @@ impl Render for TrayPopup {
                 Button::new("popup-settings")
                     .ghost()
                     .p_0()
-                    .w(px(40.))
-                    .h(px(40.))
+                    .size(px(31.))
                     .flex_shrink_0()
                     .accessibility_label("Open application settings")
                     .rounded_full()
                     .border_1()
                     .border_color(rgba(BORDER_HIGHLIGHT))
-                    .bg(recessed_fill())
-                    .child(symbol_icon("settings", 24.).text_color(rgb(FROST)))
+                    .bg(glass_fill())
+                    .child(symbol_icon("settings", 17.).text_color(rgb(FROST)))
                     .on_click(|_, _, cx| {
                         cx.defer(|cx| crate::tray::show_section(Some(QuickSection::Settings), cx))
                     }),
             );
-        let device = div()
-            .h(px(if compact { 112. } else { 120. }))
+        let connected = s.connection != "Disconnected";
+        let mut bar = div()
             .w_full()
+            .h(px(5.))
+            .rounded_full()
+            .overflow_hidden()
+            .relative()
+            .bg(rgba(0xC7CDD42A))
+            .child(
+                div()
+                    .h_full()
+                    .w(relative(s.battery_percent.unwrap_or(0) as f32 / 100.))
+                    .bg(rgb(s.battery_visual.color)),
+            );
+        for i in 1..10 {
+            bar = bar.child(
+                div()
+                    .absolute()
+                    .left(relative(i as f32 / 10.))
+                    .top_0()
+                    .h_full()
+                    .w(px(1.))
+                    .bg(rgba(0x10131933)),
+            );
+        }
+        let telemetry = div()
+            .id("popup-telemetry")
+            .w(px(122.))
             .flex_shrink_0()
             .flex()
-            .items_center()
-            .gap_3()
-            .pb_3()
-            .border_b_1()
-            .border_color(rgba(BORDER))
+            .flex_col()
+            .gap(px(3.))
             .child(
-                div().w(px(124.)).h(px(96.)).flex_shrink_0().children(
-                    self.artwork
-                        .clone()
-                        .map(|image| img(image).size_full().object_fit(ObjectFit::Contain)),
-                ),
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
+                    .h(px(15.))
+                    .child(div().size(px(7.)).rounded_full().bg(rgb(if connected {
+                        CONNECTED
+                    } else {
+                        SILVER
+                    })))
+                    .child(
+                        label(if connected {
+                            "Connected"
+                        } else {
+                            "Disconnected"
+                        })
+                        .text_size(px(12.))
+                        .text_color(rgb(FROST)),
+                    ),
             )
             .child(
                 div()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
+                    .h(px(17.))
+                    .child(symbol_icon(s.connection_icon, 17.).text_color(rgb(s.connection_color)))
+                    .child(
+                        label(if connected { s.connection } else { "Offline" })
+                            .text_size(px(13.))
+                            .font_weight(FontWeight::SEMIBOLD),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(5.))
+                    .h(px(32.))
+                    .child(s.battery_visual.render(34.))
+                    .child(
+                        label(if s.battery_percent.is_some() {
+                            s.battery.clone()
+                        } else {
+                            "—".into()
+                        })
+                        .font_family(MONO_FONT)
+                        .text_size(px(24.))
+                        .line_height(px(28.))
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(rgb(s.percentage_color)),
+                    ),
+            )
+            .child(bar)
+            .child(
+                label(s.battery_state)
+                    .line_height(px(14.))
+                    .text_size(px(11.))
+                    .text_color(rgb(SILVER)),
+            );
+        let device = div()
+            .w_full()
+            .h(px(if compact { 102. } else { 112. }))
+            .flex_shrink_0()
+            .flex()
+            .items_center()
+            .gap(px(13.))
+            .pb(px(if compact { 4. } else { 10. }))
+            .border_b_1()
+            .border_color(rgba(BORDER_HIGHLIGHT))
+            .child(
+                div()
+                    .id("popup-mouse")
                     .flex_1()
                     .min_w_0()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(
-                        label(if s.connection == "Disconnected" {
-                            "NO DEVICE CONNECTED"
-                        } else {
-                            "CONNECTED DEVICE"
-                        })
-                        .text_size(px(9.))
-                        .line_height(px(12.))
-                        .text_color(rgb(MUTED)),
-                    )
-                    .child(
-                        label("Attack Shark X11")
-                            .text_size(px(18.))
-                            .line_height(px(22.))
-                            .font_weight(FontWeight::SEMIBOLD),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_1()
-                            .child(
-                                symbol_icon(s.connection_icon, 16.)
-                                    .text_color(rgb(s.connection_color)),
-                            )
-                            .child(
-                                label(s.connection)
-                                    .text_size(px(12.))
-                                    .line_height(px(16.))
-                                    .text_color(rgb(SNOW)),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_1()
-                            .child(s.battery_visual.render(24.))
-                            .child(
-                                label(if s.battery_percent.is_some() {
-                                    s.battery.clone()
-                                } else {
-                                    "—".into()
-                                })
-                                .font_family(MONO_FONT)
-                                .text_size(px(26.))
-                                .line_height(px(30.))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(s.battery_visual.color)),
-                            )
-                            .child(
-                                label(s.battery_state)
-                                    .text_size(px(10.))
-                                    .text_color(rgb(FROST)),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .h(px(4.))
-                            .w_full()
-                            .rounded_full()
-                            .bg(rgba(0xC7CDD426))
-                            .child(
-                                div()
-                                    .h_full()
-                                    .w(relative(s.battery_percent.unwrap_or(0) as f32 / 100.))
-                                    .rounded_full()
-                                    .bg(rgb(s.battery_visual.color)),
-                            ),
+                    .h(px(101.))
+                    .pb(px(10.))
+                    .children(
+                        self.artwork
+                            .clone()
+                            .map(|image| img(image).size_full().object_fit(ObjectFit::Contain)),
                     ),
-            );
+            )
+            .child(telemetry);
         let shortcuts = div()
             .flex()
-            .gap_2()
+            .gap(px(6.))
             .w_full()
             .child(Self::shortcut(
                 "quick-dpi",
@@ -405,83 +427,105 @@ impl Render for TrayPopup {
                 compact,
                 |cx| cx.dispatch_action(&crate::tray::ToggleLighting),
             ));
-        let actions = div()
-            .w_full()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(
-                Button::new("popup-open")
-                    .ghost()
-                    .w_full()
-                    .h(px(42.))
-                    .rounded(px(16.))
-                    .border_1()
-                    .border_color(rgba(BORDER_HIGHLIGHT))
-                    .bg(glass_fill())
-                    .accessibility_label("Open mouse settings")
-                    .child(
-                        div()
-                            .w_full()
-                            .relative()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .child(
-                                label("Open mouse settings")
-                                    .text_size(px(16.))
-                                    .font_weight(FontWeight::MEDIUM),
-                            )
-                            .child(symbol_icon("external", 20.).absolute().right_0()),
-                    )
-                    .on_click(|_, _, cx| cx.defer(|cx| crate::tray::show_section(None, cx))),
-            )
-            .child(
-                div()
-                    .w_full()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .child(
-                        label(if s.sync_label == "Local settings" {
-                            ""
-                        } else {
-                            s.sync_label
-                        })
-                        .text_size(px(11.))
-                        .text_color(rgb(match s.sync_label {
-                            "Unconfirmed" | "Check app" => DANGER,
-                            "Synced" => CONNECTED,
-                            _ => SILVER,
-                        })),
-                    )
-                    .child(
-                        Button::new("popup-quit")
-                            .ghost()
-                            .h(px(32.))
-                            .rounded(px(10.))
-                            .accessibility_label("Quit AttackShark X11 Windows")
-                            .child(
-                                div()
-                                    .flex()
-                                    .items_center()
-                                    .gap_2()
-                                    .child(symbol_icon("power", 20.).text_color(rgb(FROST)))
-                                    .child(label("Quit").text_size(px(13.))),
-                            )
-                            .on_click(|_, _, cx| {
-                                cx.defer(|cx| cx.dispatch_action(&crate::tray::Quit))
-                            }),
-                    ),
-            );
+        let actions =
+            div()
+                .w_full()
+                .flex()
+                .flex_col()
+                .gap(px(5.))
+                .child(
+                    Button::new("popup-open")
+                        .ghost()
+                        .w_full()
+                        .h(px(34.))
+                        .rounded(px(12.))
+                        .border_1()
+                        .border_color(rgb(LAVENDER_HIGHLIGHT))
+                        .bg(linear_gradient(
+                            110.,
+                            linear_color_stop(rgb(0xC5B5F8), 0.),
+                            linear_color_stop(rgb(LAVENDER), 1.),
+                        ))
+                        .text_color(rgb(DARK))
+                        .accessibility_label("Open mouse settings")
+                        .child(
+                            div()
+                                .w_full()
+                                .relative()
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    label("Open mouse settings")
+                                        .text_size(px(13.))
+                                        .text_color(rgb(DARK))
+                                        .font_weight(FontWeight::SEMIBOLD),
+                                )
+                                .child(
+                                    symbol_icon("arrow-up-right", 15.)
+                                        .text_color(rgb(DARK))
+                                        .absolute()
+                                        .right_0(),
+                                ),
+                        )
+                        .on_click(|_, _, cx| cx.defer(|cx| crate::tray::show_section(None, cx))),
+                )
+                .child(
+                    div()
+                        .w_full()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(6.))
+                                .when(s.sync_label == "Synced", |d| {
+                                    d.child(symbol_icon("check", 14.).text_color(rgb(FROST)))
+                                })
+                                .child(
+                                    label(if s.sync_label == "Local settings" {
+                                        ""
+                                    } else {
+                                        s.sync_label
+                                    })
+                                    .text_size(px(11.))
+                                    .text_color(rgb(match s.sync_label {
+                                        "Unconfirmed" | "Check app" => DANGER,
+                                        "Synced" => FROST,
+                                        _ => SILVER,
+                                    })),
+                                ),
+                        )
+                        .child(
+                            Button::new("popup-quit")
+                                .ghost()
+                                .h(px(25.))
+                                .px(px(4.))
+                                .rounded(px(10.))
+                                .accessibility_label("Quit AttackShark X11 Windows")
+                                .child(
+                                    div()
+                                        .flex()
+                                        .items_center()
+                                        .gap_2()
+                                        .child(symbol_icon("power", 14.).text_color(rgb(FROST)))
+                                        .child(label("Quit").text_size(px(11.))),
+                                )
+                                .on_click(|_, _, cx| {
+                                    cx.defer(|cx| cx.dispatch_action(&crate::tray::Quit))
+                                }),
+                        ),
+                );
         let panel = div()
             .absolute()
             .left_0()
             .right_0()
-            .top(px(if self.caret_below { 0. } else { 14. }))
-            .bottom(px(if self.caret_below { 14. } else { 0. }))
-            .rounded(px(27.))
-            .bg(glass_fill())
+            .top_0()
+            .bottom_0()
+            .rounded(px(22.))
+            .bg(rgb(DARK))
             .overflow_hidden()
             .children(self.background.clone().map(|image| {
                 img(image)
@@ -493,7 +537,9 @@ impl Render for TrayPopup {
                 div()
                     .relative()
                     .size_full()
-                    .p(px(if compact { 16. } else { 20. }))
+                    .px(px(if compact { 12. } else { 16. }))
+                    .pt(px(if compact { 10. } else { 14. }))
+                    .pb(px(9.))
                     .flex()
                     .flex_col()
                     .justify_between()
@@ -506,15 +552,17 @@ impl Render for TrayPopup {
                             .flex_col()
                             .gap_2()
                             .child(
-                                label("QUICK CONTROLS")
-                                    .text_size(px(10.))
-                                    .text_color(rgb(MUTED)),
+                                label("Q U I C K   C O N T R O L S")
+                                    .text_size(px(9.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .line_height(px(12.))
+                                    .text_color(rgb(FROST)),
                             )
                             .child(shortcuts),
                     )
                     .child(actions),
             );
-        let mut root = div()
+        div()
             .id("tray-popup")
             .size_full()
             .relative()
@@ -535,20 +583,7 @@ impl Render for TrayPopup {
                     }
                 }
             })
-            .child(panel);
-        if self.caret_below {
-            root = root.child(
-                svg()
-                    .path("ui/tray-caret.svg")
-                    .absolute()
-                    .left(px(self.caret - 14.))
-                    .bottom_0()
-                    .w(px(28.))
-                    .h(px(15.))
-                    .text_color(rgb(DEEP)),
-            );
-        }
-        root
+            .child(panel)
     }
 }
 
@@ -563,9 +598,8 @@ mod render_tests {
             gpui_kit::init(cx);
             crate::ui::theme::init(cx);
         });
-        let (popup, cx) = cx.add_window_view(|w, cx| {
-            TrayPopup::new(Snapshot::from_model(&Model::new()), 330., true, w, cx)
-        });
+        let (popup, cx) =
+            cx.add_window_view(|w, cx| TrayPopup::new(Snapshot::from_model(&Model::new()), w, cx));
         popup.read_with(cx, |s, _| {
             assert!(
                 s.background.is_some(),
@@ -588,7 +622,7 @@ mod render_tests {
                 "artwork must swap with the saved color"
             )
         });
-        for (width, height) in [(400., 450.), (400., 410.)] {
+        for (width, height) in [(380., 365.), (340., 345.)] {
             cx.simulate_resize(size(px(width), px(height)));
             cx.update(|w, cx| {
                 w.render_frame(cx);
@@ -611,7 +645,7 @@ mod render_tests {
                     );
                     assert!(
                         bounds.origin.y >= px(0.)
-                            && bounds.origin.y + bounds.size.height <= px(height - 14.),
+                            && bounds.origin.y + bounds.size.height <= px(height - 6.),
                         "{id} vertical overflow: {bounds:?}"
                     );
                 }
@@ -661,13 +695,15 @@ mod tests {
         assert!(s.can_change);
         assert_eq!(s.battery, "78%");
         assert_eq!(s.battery_percent, Some(78));
+        m.store.tray_colors[0] = 0x1211CC;
+        assert_eq!(Snapshot::from_model(&m).percentage_color, 0x1211CC);
         assert_eq!(s.battery_state, "Discharging");
         assert_eq!(s.polling, 500);
         assert!(s.artwork.contains("black"));
         assert_eq!(s.connection_icon, "radio");
         m.status.battery_state = Some(3);
         assert_eq!(Snapshot::from_model(&m).battery_state, "Charging");
-        assert_eq!(Snapshot::from_model(&m).connection, "2.4 GHz wireless");
+        assert_eq!(Snapshot::from_model(&m).connection, "2.4 GHz");
         assert_eq!(
             crate::icon::TrayState::from_status(&m.status),
             crate::icon::TrayState::Charging(Some(78))

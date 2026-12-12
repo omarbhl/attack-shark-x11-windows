@@ -15,7 +15,7 @@ Build on Windows using the [README instructions](../README.md#build-and-run), th
 | Device | Discovery, reconnect and authorized settings readback |
 | Settings | Appearance preferences and diagnostics |
 
-Valid edits synchronize automatically. Typed values wait briefly for completion; invalid input stays visible and is not sent. Local changes, syncing and confirmed/unconfirmed state are distinct. Startup loads saved local values without programming the mouse. Use Device readback when reconciling the current device configuration.
+Valid edits synchronize automatically. Typed values wait briefly for completion; invalid input stays visible and is not sent. Local changes, syncing and confirmed/unconfirmed state are distinct. Startup loads local settings and reads the active mouse slot without programming it. Hover over the sync badge to see the latest message. Click it to open Device diagnostics and inspect recovery counters or read the settings again.
 
 Click the Overview mouse picture to choose white or black artwork; the popup follows the saved preference. The header and rail remain fixed, with editor scrolling where needed.
 

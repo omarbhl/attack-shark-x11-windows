@@ -14,6 +14,16 @@ pub enum TrayState {
     Level(u8),
 }
 impl TrayState {
+    pub fn percentage_color(self, colors: [u32; 4]) -> Option<u32> {
+        let index = match self {
+            Self::Level(0..=5) => 2,
+            Self::Level(6..=20) => 1,
+            Self::Level(21..=100) => 0,
+            Self::Charging(Some(0..=100)) => 3,
+            _ => return None,
+        };
+        Some(colors[index] & 0xffffff)
+    }
     pub fn from_status(status: &crate::device::Status) -> Self {
         if status.connected.is_none() {
             Self::Disconnected
@@ -345,7 +355,7 @@ const NUMERIC_CHARGING: [&[u8]; 101] = [
     include_bytes!("../assets/tray/numeric/charging-100.svg"),
 ];
 
-pub fn tray_icon(state: TrayState, numeric: bool) -> anyhow::Result<Icon> {
+pub fn tray_icon(state: TrayState, numeric: bool, colors: [u32; 4]) -> anyhow::Result<Icon> {
     let source: &[u8] = match state {
         TrayState::Disconnected => include_bytes!("../assets/tray/disconnected.svg"),
         TrayState::Unknown => include_bytes!("../assets/tray/unknown.svg"),
@@ -390,19 +400,30 @@ pub fn tray_icon(state: TrayState, numeric: bool) -> anyhow::Result<Icon> {
             .replace("<g transform=\"translate(4 0) scale(.75)\">", "<g>")
             .replace("viewBox=\"0 0 32 32\"", "viewBox=\"1 1 30 30\"");
     }
-    let color = match state {
-        TrayState::Disconnected => "#9BA2AC",
-        TrayState::Unknown => "#E8B76A",
-        TrayState::Charging(_) => "#C7CDD4",
-        TrayState::Level(0..=5) => "#F06B70",
-        TrayState::Level(6..=20) => "#E8B76A",
-        TrayState::Level(_) => "#E0E4EB",
-    };
-    for old in ["#E0E4EB", "#F06B70", "#F2B85B"] {
-        svg = svg.replace(old, color);
-    }
-    if !matches!(state, TrayState::Level(1..=100)) {
-        svg = svg.replace("#59606B", color);
+    if let Some(color) = state.percentage_color(colors).filter(|_| numeric) {
+        // Numeric assets use solid path fills, including the charging underline.
+        if let Some((_, fill)) = svg.split_once("fill=\"#") {
+            let old = fill.split('"').next().unwrap_or_default();
+            svg = svg.replace(
+                &format!("fill=\"#{old}\""),
+                &format!("fill=\"#{color:06X}\""),
+            );
+        }
+    } else {
+        let color = match state {
+            TrayState::Disconnected => "#9BA2AC",
+            TrayState::Unknown => "#E8B76A",
+            TrayState::Charging(_) => "#C7CDD4",
+            TrayState::Level(0..=5) => "#F06B70",
+            TrayState::Level(6..=20) => "#E8B76A",
+            TrayState::Level(_) => "#E0E4EB",
+        };
+        for old in ["#E0E4EB", "#F06B70", "#F2B85B"] {
+            svg = svg.replace(old, color);
+        }
+        if !matches!(state, TrayState::Level(1..=100)) {
+            svg = svg.replace("#59606B", color);
+        }
     }
     if state == TrayState::Unknown {
         svg = svg.replace(

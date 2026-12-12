@@ -1,8 +1,8 @@
 # Documentation image sources
 
-`overview.png` and `macros.png` are native GPUI fixture captures of the v2 interface. Telemetry is simulated and the capture disables hardware access and settings persistence.
+The README uses native v1.0.0 captures of Overview, Button assignments, Macro Studio, Profiles and the tray popup. The isolated fixtures use simulated telemetry and example settings with hardware access and settings persistence disabled.
 
-`tray-popup.png` is an AI-generated presentation illustration approved by the project owner. It was edited with the built-in image-generation tool from an earlier native popup screenshot: retain the existing dark popup layout, update the app name, show a black mouse and example battery percentage, then add a Windows-style taskbar and other desktop elements. It is not an exact capture of Windows or a measurement of current hardware state. The README labels it as an illustration.
+`social-tray.png` is the older AI-generated popup and Windows taskbar illustration. It remains the source for the social card only.
 
 `shark-logo.svg` preserves the path geometry of the user-supplied original shark emblem, with charcoal fill for the README's light appearance. The original white emblem is `assets/attackshark-x11-windows-white.svg`.
 

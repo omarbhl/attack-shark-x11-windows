@@ -40,6 +40,7 @@ struct Fake {
     verifications: Cell<usize>,
     verify_on: usize,
     wrong_slot: bool,
+    offline_first: bool,
 }
 
 #[test]
@@ -96,6 +97,7 @@ fn lost_ack_session_recovers_before_the_single_identical_settings_retry() {
         .filter(|p| [4, 5, 6].contains(&p[0]))
     {
         let mut io = Fake::new();
+        io.offline_first = true;
         io.ack_after_recovery = true;
         for event in [
             [3, 0x55, 0xfe, 0xff, 0],
@@ -118,6 +120,7 @@ fn failed_channel_reopen_never_sends_another_packet() {
     let controller = Controller::new();
     let stop = AtomicBool::new(false);
     let mut io = Fake::new();
+    io.offline_first = true;
     io.recovery_error = true;
     let error = send(
         &io,
@@ -184,12 +187,64 @@ impl Fake {
             verifications: Cell::new(0),
             verify_on: 0,
             wrong_slot: false,
+            offline_first: false,
         }
     }
     fn respond(&self, p: &[u8]) {
         self.responses.borrow_mut().push_back(p.to_vec());
     }
 }
+#[test]
+fn connect_queues_only_a_read_excluding_diagnostics() {
+    for diagnostic in [false, true] {
+        let controller = if diagnostic {
+            Controller::new_for_verification()
+        } else {
+            Controller::new()
+        };
+        let mut shared = controller.worker.shared.lock().unwrap();
+        sync_on_connect(&mut shared);
+        assert_eq!(shared.read, (!diagnostic).then_some((0, 0)));
+        assert_eq!(shared.status.reading, !diagnostic);
+        assert!(shared.job.is_none());
+    }
+}
+
+#[test]
+fn unexpected_wireless_events_are_counted_but_never_accepted_as_ack() {
+    let controller = Controller::new();
+    let previous = controller.status().message;
+    let io = Fake::new();
+    for packet in [
+        [3, 85, 5, 0, 4],
+        [3, 85, 254, 255, 1],
+        [3, 85, 241, 255, 242],
+        [3, 85, 80, 0, 6],
+    ] {
+        io.respond(&packet);
+    }
+    io.verified.set(true);
+    send(
+        &io,
+        &Config::default().dpi_report(),
+        &controller.worker.shared,
+        &AtomicBool::new(false),
+        4,
+    )
+    .unwrap();
+    let s = controller.status();
+    assert_eq!(
+        (
+            s.recovery.unexpected,
+            s.recovery.timeouts,
+            s.recovery.verified
+        ),
+        (4, 1, 1)
+    );
+    assert_eq!((s.recovery.retries, s.recovery.reopens), (0, 0));
+    assert_eq!(s.message, previous);
+}
+
 #[test]
 fn missing_ack_is_confirmed_by_matching_readback_without_replaying_the_write() {
     let controller = Controller::new();
@@ -210,6 +265,32 @@ fn missing_ack_is_confirmed_by_matching_readback_without_replaying_the_write() {
     }
 }
 #[test]
+fn responsive_mismatch_retries_once_without_reopening_for_all_absolute_settings() {
+    for report in Config::default()
+        .reports()
+        .into_iter()
+        .filter(|r| matches!(r[0], 4 | 5 | 6))
+    {
+        let controller = Controller::new();
+        let io = Fake::new();
+        let start = io.now();
+        let result = send(
+            &io,
+            &report,
+            &controller.worker.shared,
+            &AtomicBool::new(false),
+            13,
+        );
+        assert!(result.unwrap_err().is::<AckTimeout>());
+        let stats = controller.status().recovery;
+        assert_eq!((stats.timeouts, stats.retries, stats.unresolved), (2, 1, 1));
+        assert_eq!(io.recoveries.get(), 0);
+        assert_eq!(io.writes.borrow()[0], io.writes.borrow()[1]);
+        // The simulated clock counts the two ACK windows, excluding real HID I/O.
+        assert!(io.now().duration_since(start) <= Duration::from_millis(520));
+    }
+}
+#[test]
 fn mismatched_readback_cannot_confirm_a_missing_ack() {
     let controller = Controller::new();
     let io = Fake::new();
@@ -224,15 +305,15 @@ fn mismatched_readback_cannot_confirm_a_missing_ack() {
         .is_err()
     );
     assert_eq!(io.writes.borrow().len(), 2);
-    assert_eq!(io.recoveries.get(), 1);
-    assert_eq!(io.verifications.get(), 3);
+    assert_eq!(io.recoveries.get(), 0);
+    assert_eq!(io.verifications.get(), 2);
     assert!(io.last_ack().is_none());
 }
 #[test]
 fn a_lost_retry_ack_can_still_be_confirmed_by_final_readback() {
     let controller = Controller::new();
     let mut io = Fake::new();
-    io.verify_on = 3;
+    io.verify_on = 2;
     send(
         &io,
         &Config::default().reports()[2],
@@ -242,14 +323,15 @@ fn a_lost_retry_ack_can_still_be_confirmed_by_final_readback() {
     )
     .unwrap();
     assert_eq!(io.writes.borrow().len(), 2);
-    assert_eq!(io.recoveries.get(), 1);
-    assert_eq!(io.verifications.get(), 3);
+    assert_eq!(io.recoveries.get(), 0);
+    assert_eq!(io.verifications.get(), 2);
 }
 
 #[test]
 fn readback_after_reopen_can_confirm_without_replaying() {
     let controller = Controller::new();
     let mut io = Fake::new();
+    io.offline_first = true;
     io.verify_on = 2;
     send(
         &io,
@@ -276,7 +358,7 @@ fn failed_read_reopen_stops_without_a_second_read() {
             &AtomicBool::new(false),
             || -> anyhow::Result<()> {
                 attempts.set(attempts.get() + 1);
-                anyhow::bail!("read failure")
+                Err(std::io::Error::other("read failure").into())
             }
         )
         .is_err()
@@ -296,10 +378,9 @@ fn failed_reads_restart_once_after_recovery_and_never_send_settings() {
         &AtomicBool::new(false),
         || {
             attempts.set(attempts.get() + 1);
-            anyhow::ensure!(
-                io.recoveries.get() == 1,
-                "simulated Windows error 0x0000001F"
-            );
+            if io.recoveries.get() == 0 {
+                return Err(std::io::Error::from_raw_os_error(31).into());
+            }
             Ok(42)
         },
     )
@@ -321,7 +402,7 @@ fn persistent_read_errors_stop_after_one_recovery() {
             &AtomicBool::new(false),
             || -> anyhow::Result<()> {
                 attempts.set(attempts.get() + 1);
-                anyhow::bail!("persistent read failure")
+                Err(std::io::Error::other("persistent read failure").into())
             }
         )
         .is_err()
@@ -388,6 +469,9 @@ fn decoding_errors_do_not_restart_the_transport() {
 impl CommandIo for Fake {
     fn verify_setting(&self, _: &[u8]) -> anyhow::Result<bool> {
         self.verifications.set(self.verifications.get() + 1);
+        if self.offline_first && self.verifications.get() == 1 {
+            return Err(std::io::Error::other("channel unavailable").into());
+        }
         if self.wrong_slot {
             return Err(crate::settings_read::WrongSlot(2, 1).into());
         }
@@ -527,6 +611,8 @@ fn stale_wrong_and_unknown_acks_cannot_confirm_but_interleaved_events_are_retain
     assert_eq!(status.hardware_stage, Some(2));
     assert_eq!(status.hardware_profile, Some(5));
     assert!(status.result.is_none());
+    assert!(status.write_blocked);
+    let controller = Controller::new();
     let io = Fake::new();
     io.stale.borrow_mut().push_back(vec![3, 0x55, 0x50, 0, 4]);
     io.respond(&[3, 0x55, 0x50, 0, 6]);

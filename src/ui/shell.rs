@@ -206,7 +206,7 @@ impl Ui {
             )
     }
 
-    fn sync_badge(&self) -> Div {
+    fn sync_badge(&self, cx: &Context<Self>) -> Button {
         let (label, color) = if self.model.status.connected.is_none() {
             ("Offline", SILVER)
         } else if self.model.device.is_reading() {
@@ -222,9 +222,18 @@ impl Ui {
         } else {
             ("Automatic sync", INFO)
         };
-        div()
+        Button::new("sync-details")
+            .ghost()
+            .w(px(138.))
             .h(px(32.))
-            .px_3()
+            .px(px(6.))
+            .tooltip(self.model.message.clone())
+            .accessibility_label("Open device diagnostics")
+            .on_click(cx.listener(|s, _, _, cx| {
+                s.recording = None;
+                s.page = Page::Device;
+                cx.notify();
+            }))
             .rounded_full()
             .border_1()
             .border_color(rgba(BORDER_HIGHLIGHT))
@@ -277,7 +286,9 @@ impl Ui {
                             .gap(px(12.))
                             .child(
                                 text(title)
-                                    .text_size(px(if self.page == Page::Overview {
+                                    .text_size(px(if self.page == Page::Buttons {
+                                        22.
+                                    } else if self.page == Page::Overview {
                                         32.
                                     } else {
                                         28.
@@ -295,7 +306,7 @@ impl Ui {
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(self.sync_badge())
+                    .child(self.sync_badge(cx))
                     .child(self.profile_menu("profiles", cx))
                     .child(
                         Button::new("header-settings")
@@ -391,7 +402,9 @@ impl Render for Ui {
         let content = match self.page {
             Page::Overview => self.overview(cx, compact),
             Page::Lighting => self.lighting_controls(cx).into_any_element(),
-            Page::Buttons => self.button_controls(cx, compact).into_any_element(),
+            Page::Buttons => self
+                .button_controls(cx, compact, f32::from(viewport.height))
+                .into_any_element(),
             Page::Macros => self
                 .macro_controls(cx, compact, f32::from(viewport.height))
                 .into_any_element(),
@@ -400,54 +413,38 @@ impl Render for Ui {
             Page::Device => self.device_page(cx),
             Page::Settings => self.settings(cx),
         };
-        let message = (!self.model.valid
-            || self.model.write_unconfirmed()
-            || (!self.model.message.is_empty()
-                && ![
-                    "Saved",
-                    "Connected:",
-                    "Searching",
-                    "Applying",
-                    "Settings confirmed",
-                    "Local settings loaded",
-                ]
-                .iter()
-                .any(|prefix| self.model.message.starts_with(prefix))))
-        .then(|| {
+        let controls = if self.page == Page::Buttons {
             div()
-                .px_4()
-                .py_3()
-                .rounded(px(12.))
-                .bg(glass_fill())
-                .border_l_2()
-                .border_color(rgb(
-                    if !self.model.valid || self.model.write_unconfirmed() {
-                        DANGER
-                    } else {
-                        INFO
-                    },
-                ))
-                .child(text(self.model.message.clone()).text_size(px(12.)))
-        });
-        let controls = div()
-            .id(("right-scroll", self.page as usize))
-            .flex_1()
-            .min_w_0()
-            .min_h_0()
-            .h_full()
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_4()
-                    .pr_2()
-                    .pb_4()
-                    .child(self.connection_strip())
-                    .children(message)
-                    .child(content),
-            )
-            .overflow_y_scrollbar()
-            .scroll_bounce(false);
+                .flex_1()
+                .min_w_0()
+                .min_h_0()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .child(self.connection_strip())
+                .child(content)
+                .into_any_element()
+        } else {
+            div()
+                .id(("right-scroll", self.page as usize))
+                .flex_1()
+                .min_w_0()
+                .min_h_0()
+                .h_full()
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap_4()
+                        .pr_2()
+                        .pb_4()
+                        .child(self.connection_strip())
+                        .child(content),
+                )
+                .overflow_y_scrollbar()
+                .scroll_bounce(false)
+                .into_any_element()
+        };
         let workspace = div()
             .flex_1()
             .min_h_0()

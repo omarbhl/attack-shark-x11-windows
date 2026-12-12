@@ -56,6 +56,23 @@ impl Ui {
             );
         }
         let mut log = panel().child(text("Device diagnostics").text_size(px(18.)));
+        let stats = &self.model.status.recovery;
+        log = log
+            .child(text(self.model.message.clone()).text_size(px(12.)))
+            .child(
+                text(format!(
+                    "Session · {} ACK timeouts  ·  {} verified by readback  ·  {} retries",
+                    stats.timeouts, stats.verified, stats.retries
+                ))
+                .text_size(px(12.)),
+            )
+            .child(
+                text(format!(
+                    "{} HID reopens  ·  {} unexpected events  ·  {} unconfirmed settings writes",
+                    stats.reopens, stats.unexpected, stats.unresolved
+                ))
+                .text_size(px(12.)),
+            );
         log = log.child(
             row()
                 .child(

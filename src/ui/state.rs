@@ -83,6 +83,37 @@ impl Ui {
                 }
             },
         ));
+        let tray_pickers = store
+            .tray_colors
+            .iter()
+            .enumerate()
+            .map(|(i, &color)| {
+                let picker =
+                    cx.new(|cx| ColorPickerState::new(window, cx).default_value(rgb(color)));
+                subscriptions.push(cx.subscribe_in(
+                    &picker,
+                    window,
+                    move |this, _, event, _, cx| {
+                        if let ColorPickerEvent::Change(Some(color)) = event {
+                            let c: Rgba = (*color).into();
+                            let value = u32::from_be_bytes([
+                                0,
+                                (c.r * 255.).round() as u8,
+                                (c.g * 255.).round() as u8,
+                                (c.b * 255.).round() as u8,
+                            ]);
+                            if this.model.store.tray_colors[i] != value {
+                                this.model.store.tray_colors[i] = value;
+                                this.model.persist();
+                                cx.defer(crate::tray::refresh);
+                                cx.notify();
+                            }
+                        }
+                    },
+                ));
+                picker
+            })
+            .collect();
         let color_picker = cx.new(|cx| {
             ColorPickerState::new(window, cx)
                 .default_value(rgb(((store.config.rgb[0] as u32) << 16)
@@ -245,6 +276,7 @@ impl Ui {
             dpi_slider,
             brightness_slider,
             color_picker,
+            tray_pickers,
             stage_pickers,
             button_slot: 0,
             button_options_open: false,

@@ -64,6 +64,7 @@ pub struct Ui {
     dpi_slider: Entity<SliderState>,
     brightness_slider: Entity<SliderState>,
     color_picker: Entity<ColorPickerState>,
+    tray_pickers: Vec<Entity<ColorPickerState>>,
     macro_picker: Entity<ColorPickerState>,
     stage_pickers: Vec<Entity<ColorPickerState>>,
     button_slot: usize,

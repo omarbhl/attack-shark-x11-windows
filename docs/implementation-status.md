@@ -1,6 +1,6 @@
 # Implementation status and manual acceptance
 
-Current application: **2.0.0**. All manual boxes are user-owned and intentionally unchecked. The latest full software suite passed **126 tests** without physical HID access; that is not all-feature hardware acceptance. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
+Current application: **1.0.0**. All manual boxes are user-owned and intentionally unchecked. The v1.0.0 release suite passed 258 checks across three targets, including shared tests. These used simulated devices. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
 
 **Manual acceptance**  Automated tests cover the captured slot 2 response and Windows macro playback logic. Leave hardware checks open until verified on the target build.
 
@@ -123,13 +123,13 @@ Current application: **2.0.0**. All manual boxes are user-owned and intentionall
 
 Historical confirmed test runs remain in [history](history/); they do not pre-tick these release acceptance items. No battery-runtime estimate, Bluetooth, host macro playback or execution-speed control is claimed.
 
-## v2.0.0 upgrade acceptance
+## v1.0.0 upgrade acceptance
 
-- [ ] UI, tooltip, executable properties and logs show AttackShark X11 Windows v2.0.0.
-- [ ] A first v2 launch migrates valid OpenShark settings only when the new destination is absent, preserving the original.
+- [ ] UI, tooltip, executable properties and logs show AttackShark X11 Windows v1.0.0.
+- [ ] A first v1.0.0 launch migrates valid OpenShark settings only when the new destination is absent, preserving the original.
 - [ ] Existing new settings take precedence; corrupt legacy/current files are not overwritten.
 - [ ] An enabled legacy startup entry moves to the new executable without losing the user's enabled preference.
-- [ ] Older/newer builds cannot run competing workers; quit the old tray process before launching v2.
+- [ ] Older/newer builds cannot run competing workers; quit the old tray process before launching v1.0.0.
 
 ## Assignment and macro read/write verification
 
@@ -140,4 +140,4 @@ Historical confirmed test runs remain in [history](history/); they do not pre-ti
 - [ ] Failure/restore journals remain honest; no later test runs after an unconfirmed restore.
 - [ ] Manual playback and OS action effects pass independently of stored-byte readback.
 
-Software verification passed 126 application checks plus the 55-check diagnostic example (with shared checks overlapping). These do not tick the physical boxes. The [USB session](history/assignment-macro-session-2026-12-06.md) stopped on mapping ACK/readback disagreement; original core bytes were recovered and verified. No valid macro baseline was obtained, so macro writes remain untested. Commands are in the [test guide](testing/assignments-macros.md).
+The [USB session](history/assignment-macro-session-2026-12-06.md) stopped on mapping ACK/readback disagreement; original core bytes were recovered and verified. That session did not establish a valid onboard macro baseline. Commands are in the [test guide](testing/assignments-macros.md).

@@ -1,6 +1,6 @@
 # Known issues and verification limits
 
-Current application: **2.0.0**. These are unresolved limitations, not hidden passing acceptance items.
+Current application: **1.0.0**. These are unresolved limitations, not hidden passing acceptance items.
 
 | Area | Current state | Follow-up |
 | --- | --- | --- |
@@ -11,8 +11,8 @@ Current application: **2.0.0**. These are unresolved limitations, not hidden pas
 | Onboard profile selection | Captured slot 2 data now decodes in tests. A mismatched slot stops retries and triggers a fresh read. | Verify switching on the new build before changing slot counts or initializing slots. |
 | Device/source differences | The older Linux comparison contains proposed fixes and conflicting assumptions. | Re-evaluate against the pinned Haruka source; it is the sole packet authority. |
 | Battery runtime | The receiver can repeatedly report 100% while discharging. The device page flags unchanged full readings after an hour. No time-remaining estimator is implemented. | Deferred in the roadmap. |
-| Unsupported features | Bluetooth, other mouse models, LOD, Motion Sync, host macro playback and execution speed are not offered as working controls. | Do not imply support based on reference mockups. |
+| Unsupported features | Bluetooth, other mouse models, LOD, Motion Sync, and global execution speed are not offered as working controls. | Do not imply support based on reference mockups. |
 
-The latest full software suite passed **126 tests** with no physical mouse access; the diagnostic example passed 55 overlapping/shared checks. This does not establish all-feature hardware acceptance. Historical results include 24 production-worker wireless cases and rapid DPI/Hz queue checks, with a verified restore; later wired reads matched that baseline. Macro writes and the unresolved timer behavior are not covered by those passes.
+The v1.0.0 release suite passed 258 checks across three targets, including shared tests. These used simulated devices. Historical results include 24 production-worker wireless cases and rapid DPI/Hz queue checks, with a verified restore; later wired reads matched that baseline. Macro writes and the unresolved timer behavior are not covered by those passes.
 
 For exact observations, failed bytes and restoration history, see [hardware investigations](history/hardware-investigation.md). The [manual checklist](implementation-status.md) remains user-owned. Keep genuine failures visible; use Device read/reconnect recovery to inspect the current state before further edits.

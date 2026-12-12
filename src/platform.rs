@@ -310,7 +310,7 @@ pub(crate) fn popup_pointer_down() -> bool {
     false
 }
 
-pub fn tray_popup_bounds(cx: &gpui_kit::App) -> (gpui_kit::Bounds<gpui_kit::Pixels>, f32, bool) {
+pub fn tray_popup_bounds(cx: &gpui_kit::App) -> gpui_kit::Bounds<gpui_kit::Pixels> {
     use gpui_kit::{Bounds, point, px, size};
     #[cfg(windows)]
     unsafe {
@@ -344,10 +344,10 @@ pub fn tray_popup_bounds(cx: &gpui_kit::App) -> (gpui_kit::Bounds<gpui_kit::Pixe
                 );
                 let (mx, my) = (cursor.x as f32 / scale, cursor.y as f32 / scale);
                 let (width, height) = (
-                    400f32.min(right - left - 16.),
-                    450f32.min(bottom - top - 16.),
+                    380f32.min(right - left - 16.),
+                    365f32.min(bottom - top - 16.),
                 );
-                let x = (mx - 300.).clamp(left + 8., (right - width - 8.).max(left + 8.));
+                let x = (mx - width / 2.).clamp(left + 8., (right - width - 8.).max(left + 8.));
                 let below = my > top + height + 12.;
                 let y = if below {
                     (my - height - 10.).min(bottom - height - 8.)
@@ -355,20 +355,15 @@ pub fn tray_popup_bounds(cx: &gpui_kit::App) -> (gpui_kit::Bounds<gpui_kit::Pixe
                     my + 14.
                 }
                 .clamp(top + 8., (bottom - height - 8.).max(top + 8.));
-                return (
-                    Bounds::new(point(px(x), px(y)), size(px(width), px(height))),
-                    (mx - x).clamp(24., width - 24.),
-                    below,
-                );
+                return Bounds::new(point(px(x), px(y)), size(px(width), px(height)));
             }
         }
     }
-    let bounds = Bounds::centered(None, size(px(400.), px(450.)), cx);
-    (bounds, 300., true)
+    Bounds::centered(None, size(px(380.), px(365.)), cx)
 }
 
 /// Windows 11's rectangular DWM frame must not surround our transparent popup.
-pub fn remove_popup_frame(window: &Window, caret: f32, caret_below: bool) {
+pub fn remove_popup_frame(window: &Window) {
     #[cfg(windows)]
     if let Some(hwnd) = native_window(window) {
         use windows::Win32::Graphics::Dwm::{
@@ -389,55 +384,35 @@ pub fn remove_popup_frame(window: &Window, caret: f32, caret_below: bool) {
         // Clip the native surface too: transparent corners must not retain a square frame.
         use windows::Win32::{
             Foundation::{POINT, RECT},
-            Graphics::Gdi::{
-                CombineRgn, CreatePolygonRgn, CreateRoundRectRgn, DeleteObject, RGN_OR,
-                SetWindowRgn, WINDING,
-            },
-            UI::WindowsAndMessaging::GetClientRect,
+            Graphics::Gdi::{ClientToScreen, CreateRoundRectRgn, DeleteObject, SetWindowRgn},
+            UI::WindowsAndMessaging::{GetClientRect, GetWindowRect},
         };
         unsafe {
             let mut bounds = RECT::default();
-            if GetClientRect(hwnd, &mut bounds).is_err() {
+            let mut outer = RECT::default();
+            let mut origin = POINT::default();
+            if GetClientRect(hwnd, &mut bounds).is_err()
+                || GetWindowRect(hwnd, &mut outer).is_err()
+                || !ClientToScreen(hwnd, &mut origin).as_bool()
+            {
                 return;
             }
+            // SetWindowRgn uses window coordinates, including Windows' invisible resize margins.
+            let x = origin.x - outer.left;
+            let y = origin.y - outer.top;
             let scale = window.scale_factor();
-            let pad = (14. * scale).round() as i32;
-            let radius = (54. * scale).round() as i32;
-            let top = if caret_below { 0 } else { pad };
-            let bottom = bounds.bottom - if caret_below { pad } else { 0 };
-            let region = CreateRoundRectRgn(0, top, bounds.right, bottom, radius, radius);
+            let diameter = (44. * scale).round() as i32;
+            let region = CreateRoundRectRgn(
+                x,
+                y,
+                x + bounds.right + 1,
+                y + bounds.bottom + 1,
+                diameter,
+                diameter,
+            );
             if region.0.is_null() {
                 crate::diagnostics::event("ERROR", "Popup shape allocation failed");
                 return;
-            }
-            if caret_below {
-                let x = (caret * scale).round() as i32;
-                let arrow = CreatePolygonRgn(
-                    &[
-                        POINT {
-                            x: x - pad,
-                            y: bottom - 1,
-                        },
-                        POINT {
-                            x,
-                            y: bounds.bottom,
-                        },
-                        POINT {
-                            x: x + pad,
-                            y: bottom - 1,
-                        },
-                    ],
-                    WINDING,
-                );
-                if !arrow.0.is_null() {
-                    let combined = CombineRgn(Some(region), Some(region), Some(arrow), RGN_OR);
-                    let _ = DeleteObject(arrow.into());
-                    if combined.0 == 0 {
-                        let _ = DeleteObject(region.into());
-                        crate::diagnostics::event("ERROR", "Popup caret region failed");
-                        return;
-                    }
-                }
             }
             // Windows owns the region after a successful SetWindowRgn.
             if SetWindowRgn(hwnd, Some(region), true) == 0 {
@@ -447,7 +422,7 @@ pub fn remove_popup_frame(window: &Window, caret: f32, caret_below: bool) {
         }
     }
     #[cfg(not(windows))]
-    let _ = (window, caret, caret_below);
+    let _ = window;
 }
 pub fn main_window_bounds(cx: &gpui_kit::App) -> gpui_kit::Bounds<gpui_kit::Pixels> {
     use gpui_kit::{Bounds, point, px, size};

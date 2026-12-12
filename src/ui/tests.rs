@@ -228,6 +228,69 @@ fn lunar_mouse_callouts_select_without_reassigning_hardware(cx: &mut TestAppCont
 }
 
 #[gpui_kit::test]
+fn assignments_fit_without_scroll_or_banner_shift(cx: &mut TestAppContext) {
+    let (ui, cx) = harness(cx);
+    cx.update(|w, cx| w.click("nav-buttons", cx));
+    for (width, height) in [
+        (960., 640.),
+        (1200., 640.),
+        (1100., 740.),
+        (1360., 768.),
+        (1920., 1080.),
+    ] {
+        cx.simulate_resize(size(px(width), px(height)));
+        ui.update(cx, |s, cx| {
+            s.button_options_open = true;
+            s.model.message.clear();
+            s.model.valid = true;
+            cx.notify();
+        });
+        let anchor = cx.update(|w, cx| {
+            w.render_frame(cx);
+            w.find("button-action").bounds()
+        });
+        ui.update(cx, |s, cx| {
+            s.model.valid = false;
+            s.model.message = "Long validation message ".repeat(12);
+            cx.notify();
+        });
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            assert_eq!(anchor, w.find("button-action").bounds());
+            for id in [
+                "button-slot",
+                "button-action",
+                "button-category-macros",
+                "button-row-action-7",
+                "button-choice-7",
+                "button-options",
+                "reset-button",
+                "restore-buttons",
+                "mouse-callout-1",
+                "header-settings",
+            ] {
+                let b = w.find(id).bounds();
+                assert!(
+                    b.origin.x >= px(0.)
+                        && b.origin.y >= px(0.)
+                        && b.origin.x + b.size.width <= px(width - 8.)
+                        && b.origin.y + b.size.height <= px(height - 24.)
+                        && b.size.height >= px(22.),
+                    "{width}x{height} {id} {b:?}"
+                );
+            }
+            w.click("button-choice-7", cx);
+            w.render_frame(cx);
+        });
+        ui.read_with(cx, |s, _| assert_eq!(s.button_slot, 7));
+    }
+    cx.update(|w, cx| {
+        w.click("sync-details", cx);
+        w.render_frame(cx);
+    });
+    ui.read_with(cx, |s, _| assert!(s.page == Page::Device));
+}
+#[gpui_kit::test]
 fn button_side_labels_align_with_the_actual_svg_targets(cx: &mut TestAppContext) {
     let (_, cx) = harness(cx);
     cx.simulate_resize(size(px(1360.), px(768.)));
@@ -858,6 +921,26 @@ fn numeric_tray_icon_preference_is_local_and_reversible(cx: &mut TestAppContext)
     cx.update(|w, cx| w.click("numeric-tray-icon", cx));
     cx.update(|w, cx| w.render_frame(cx));
     assert!(ui.read_with(cx, |s, _| s.model.store.numeric_tray_icon));
+    ui.update(cx, |s, cx| {
+        s.tray_pickers[0].update(cx, |_, cx| {
+            cx.emit(super::ColorPickerEvent::Change(Some(
+                gpui_kit::rgb(0x12ABCD).into(),
+            )))
+        });
+    });
+    assert_eq!(
+        ui.read_with(cx, |s, _| s.model.store.tray_colors[0]),
+        0x12ABCD
+    );
+    cx.update(|w, cx| {
+        w.render_frame(cx);
+        w.click("reset-tray-colors", cx);
+        w.render_frame(cx);
+    });
+    assert_eq!(
+        ui.read_with(cx, |s, _| s.model.store.tray_colors),
+        crate::profiles::TRAY_COLORS
+    );
     cx.update(|w, cx| w.click("numeric-tray-icon", cx));
     assert!(!ui.read_with(cx, |s, _| s.model.store.numeric_tray_icon));
     assert_eq!(

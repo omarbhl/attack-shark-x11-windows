@@ -34,13 +34,60 @@ impl Ui {
                 s.model.persist();
                 cx.notify();
             }));
+        let mut colors = row().gap(px(10.));
+        for (i, (name, example)) in [
+            ("Normal · 21–100%", "87%"),
+            ("Low · 6–20%", "15%"),
+            ("Critical · 0–5%", "4%"),
+            ("Charging", "63%"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            colors = colors.child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .p_3()
+                    .rounded(px(12.))
+                    .bg(recessed_fill())
+                    .child(text(name).text_size(px(12.)).text_color(rgb(FROST)))
+                    .child(
+                        row()
+                            .child(
+                                text(example)
+                                    .font_family(MONO_FONT)
+                                    .text_size(px(18.))
+                                    .text_color(rgb(self.model.store.tray_colors[i])),
+                            )
+                            .child(
+                                ColorPicker::new(&self.tray_pickers[i]).accessibility_label(name),
+                            ),
+                    ),
+            );
+        }
+        let reset = Button::new("reset-tray-colors")
+            .ghost()
+            .label("Reset colors")
+            .on_click(cx.listener(|s, _, w, cx| {
+                s.model.store.tray_colors = crate::profiles::TRAY_COLORS;
+                for (picker, color) in s.tray_pickers.iter().zip(crate::profiles::TRAY_COLORS) {
+                    picker.update(cx, |p, cx| p.set_value(rgb(color), w, cx));
+                }
+                s.model.persist();
+                cx.defer(crate::tray::refresh);
+                cx.notify();
+            }));
         panel()
             .child(heading("battery", "Tray behavior", ""))
             .child(
                 row()
                     .child(preference(
                         "Battery number icon",
-                        "On: show the battery percentage. Off: show the AttackShark X11 Windows logo.",
+                        "Show the battery percentage instead of the shark icon.",
                     ))
                     .child(
                         Switch::new("numeric-tray-icon")
@@ -54,6 +101,10 @@ impl Ui {
                             })),
                     ),
             )
+            .child(row()
+                .child(preference("Percentage colors","Applies to the numeric tray icon and the popup percentage."))
+                .child(reset))
+            .child(colors)
             .child(
                 row()
                     .child(preference(
