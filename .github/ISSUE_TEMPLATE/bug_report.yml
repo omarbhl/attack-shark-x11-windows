@@ -5,13 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the README's testing status first. v2 macros and onboard profile selection are hardware-untested. A successful ACK alone does not prove a setting applied.
+        Check the README's testing status first. Specify Windows playback or onboard upload for macro issues. A successful ACK alone does not prove a setting applied.
   - type: input
     id: version
     attributes:
       label: App version and source
       description: Include the release version, or the dev commit if built from source.
-      placeholder: v0.1.1 release / v2.0.0 dev at commit ...
+      placeholder: v1.0.0 release / dev at commit ...
     validations:
       required: true
   - type: input

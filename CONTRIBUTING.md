@@ -4,7 +4,7 @@ Read [the README](README.md), [documentation map](docs/README.md) and [known iss
 
 ## Development
 
-Development targets the `dev` branch. The default branch also carries repository presentation and documentation; its older application code is not the v2 implementation described in these docs. Use `git switch dev` before following the v2 build/test instructions.
+Target `dev` for contributions. `master` carries the stable release.
 
 Install Rust MSVC, Visual Studio C++ Build Tools with a Windows SDK, and CMake. Then run:
 

@@ -4,7 +4,7 @@ Status: implemented; manual acceptance pending. Implementation: `src/tray.rs`, `
 
 ## Entry and layout
 
-Left- or right-click the tray icon to toggle the popup. A second click closes it. The normal popup is 400×450 logical pixels, positioned within the monitor work area, with compact work-area adjustments. The branded header/Settings button sits above the preference-matched white/black side-view mouse, real device/transport/battery summary, four quick-control tiles, full-width Open action and separate Quit footer. The Local settings footer is absent. Typography/materials follow [the visual system](../visual-theme.md).
+Left- or right-click the tray icon to toggle the popup. A second click closes it. The normal popup is 380×365 logical pixels, positioned within the monitor work area, with compact work-area adjustments. The branded header/Settings button sits above the preference-matched white/black side-view mouse, real device/transport/battery summary, four quick-control tiles, full-width Open action and separate Quit footer. The footer shows sync status when available and omits the Local settings label. The percentage follows the palette in Tray icon. The segmented bar and battery symbol still show the device state. Typography/materials follow [the visual system](../visual-theme.md).
 
 The panel uses a bare GPUI view and native rounded clipping without a square framework border. Background/selected artwork are prepared before first presentation with a painted fallback. Native appearance, taskbar clicks and mixed-DPI behavior still require manual acceptance.
 

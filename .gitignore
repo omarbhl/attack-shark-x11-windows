@@ -1,1 +1,22 @@
 /target
+/.reference
+/.taste-skill
+/graphify-out/
+
+# Generated releases, screenshots, logs and review scratch data
+/dist/
+/artifacts/
+
+# Machine-specific agent/editor configuration and credentials
+/.codex/
+/.idea/
+/.vscode/
+.env
+.env.*
+!.env.example
+
+# Generated diagnostics and operating-system metadata
+*.log
+*.pdb
+.DS_Store
+Thumbs.db

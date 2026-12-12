@@ -28,7 +28,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** The Linux implementation supports FA61 as current wired and FA55 as legacy. OpenShark filters only FA55 and FA60, so a wired FA61 unit is never discovered and a connected receiver can be mistaken for the active target.
 - **Smallest proposed change:** Add FA61 as a verified wired identity alongside FA55, retain interface/collection matching, and check cable-priority transitions on that unit. Do not replace the Windows collection logic with hidraw assumptions.
 - **If skipped:** That wired hardware variant remains unsupported despite the general wired-support claim.
-- **Evidence:** [Linux core/types.h:L13](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/core/types.h#L13); [Linux device/attackshark_device.cpp:L150](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/device/attackshark_device.cpp#L150); [src/device.rs:L304](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs).
+- **Evidence:** [Linux core/types.h:L13](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/core/types.h#L13); [Linux device/attackshark_device.cpp:L150](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/device/attackshark_device.cpp#L150); [src/device.rs:L304](../../src/device.rs).
 - **Confidence:** Confirmed cross-repo compatibility gap; not observed on the current unit. **Not implemented in this review.**
 ### A2. The 03 10 firmware dialect is not decoded
 
@@ -36,7 +36,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** Our parser rejects every non-55 prefix. The Linux source handles 03 10 ACK/DPI events and ten-step battery levels. It also uses charging=02/full=03, whereas the current 03 55 authority uses full=02/charging=03.
 - **Smallest proposed change:** Introduce an explicit evidence-backed dialect decoder, with separate level/state normalization. Preserve 03 55 direct percentages, including 1–10%; never multiply all low percentages by ten or globally swap charging enums.
 - **If skipped:** The documented 03 10 family can time out after a real ACK, miss hardware stage events, and show no battery data.
-- **Evidence:** [Linux device/attackshark_device.cpp:L325](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/device/attackshark_device.cpp#L325); [src/protocol.rs:L422](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs).
+- **Evidence:** [Linux device/attackshark_device.cpp:L325](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/device/attackshark_device.cpp#L325); [src/protocol.rs:L422](../../src/protocol.rs).
 - **Confidence:** Confirmed parser incompatibility; the existing local logs do not show this dialect. **Not implemented in this review.**
 ### A3. 24,000 DPI has the same encoding as 12,000
 
@@ -44,7 +44,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** The 24,000 request is halved to 12,000, but the double flag requires value <24,000 and the triple flag starts at 24,100. Thus encode(12000) and encode(24000) are both (8D,01,false,false). Changing only that stage from 12,000 to 24,000 can produce no changed report at all. 20,100 and 20,200 also alias in our quantized encoder.
 - **Smallest proposed change:** Resolve upper-range encodings with captured hardware/official authority evidence, then make labels/round-trip behavior reflect representable values. Until resolved, do not advertise those labels as distinct confirmed settings.
 - **If skipped:** The UI can display a distinct DPI value while transmitting identical bytes or nothing.
-- **Evidence:** [src/protocol.rs:L305](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs); [src/protocol.rs:L281](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs); [Linux core/types.h:L114](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/core/types.h#L114).
+- **Evidence:** [src/protocol.rs:L305](../../src/protocol.rs); [src/protocol.rs:L281](../../src/protocol.rs); [Linux core/types.h:L114](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/core/types.h#L114).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 ### A4. Pending unrelated edits can reverse a physical DPI change
 
@@ -52,7 +52,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** Model.poll discards the event’s stage whenever any edit is dirty or any batch is active, but still advances handled_stage and queued_config.stage. Example: while a polling edit is pending, the mouse moves A -> B physically; the form stays A, the baseline becomes B, and the next diff includes report 04 restoring A.
 - **Smallest proposed change:** Distinguish a pending local DPI-stage choice from unrelated pending edits. Reconcile hardware events and in-flight snapshots without consuming a physical update that was never reflected in the model.
 - **If skipped:** Fast polling/lighting edits can fight the mouse’s physical DPI button and introduce extra writes.
-- **Evidence:** [src/model.rs:L202](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs); [Linux atsx11.cpp:L170](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/atsx11.cpp#L170).
+- **Evidence:** [src/model.rs:L202](../../src/model.rs); [Linux atsx11.cpp:L170](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/atsx11.cpp#L170).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 ### A5. Background lighting failure leaves confirmation state misleading
 
@@ -60,7 +60,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** On a restore timeout it sets quarantine=true and changes the message, but does not publish a failed write result. The model can retain its previous successful result/confirmed config, and the header may still say Synced until another user write fails against quarantine.
 - **Smallest proposed change:** Publish one shared explicit unconfirmed/error state for background and foreground transactions; reflect it in model/header/recovery before accepting another batch. Keep the error instead of silently clearing it.
 - **If skipped:** An unconfirmed LED state looks confirmed and the next unrelated setting is the first place the blocked state becomes evident.
-- **Evidence:** [src/device.rs:L609](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs); [src/ui/shell.rs:L287](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs); [src/model.rs:L128](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs).
+- **Evidence:** [src/device.rs:L609](../../src/device.rs); [src/ui/shell.rs:L287](../../src/ui/shell.rs); [src/model.rs:L128](../../src/model.rs).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 
 ## Should fix
@@ -71,7 +71,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** last_config starts as None and is set only by successful apply/read. A physical DPI change before either operation schedules no lighting restore. Also, first edits build whole report groups from local/default fields, not a device snapshot. Linux restores its UI configuration, but it also does not read the actual settings at startup.
 - **Smallest proposed change:** Choose a clear non-writing startup read/reconciliation policy, or label local-vs-device state and gate restore until a trusted baseline exists. Do not blindly push saved local settings as a startup repair.
 - **If skipped:** Behavior depends on whether a write/read happened earlier, and unrelated fields in a first edited report group can overwrite unknown mouse values.
-- **Evidence:** [src/device.rs:L272](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs); [src/device.rs:L591](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs); [Linux atsx11.cpp:L389](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/atsx11.cpp#L389).
+- **Evidence:** [src/device.rs:L272](../../src/device.rs); [src/device.rs:L591](../../src/device.rs); [Linux atsx11.cpp:L389](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/atsx11.cpp#L389).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 ### A7. Shared preset names hide different values
 
@@ -79,7 +79,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** Our presets start from different defaults and override only some fields. Balanced/Competitive retain stage index 1 (800 DPI) rather than Linux index 2 (1600); Competitive keeps Off/green/ripple=true rather than Static/red/ripple=false. Battery Saver also inherits ripple=true. Our enable mask still includes a sixth stage.
 - **Smallest proposed change:** Define each preset explicitly or document intentional new values under distinct names. Align all fields only if the project wants Linux preset equivalence.
 - **If skipped:** Users selecting the same preset name get materially different pointer/lighting behavior.
-- **Evidence:** [Linux settings.cpp:L107](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/settings.cpp#L107); [src/profiles.rs:L136](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs); [src/protocol.rs:L40](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs).
+- **Evidence:** [Linux settings.cpp:L107](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/settings.cpp#L107); [src/profiles.rs:L136](../../src/profiles.rs); [src/protocol.rs:L40](../../src/protocol.rs).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 ### A8. Manual device choice does not survive restart
 
@@ -87,7 +87,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** The chosen path lives only in Controller Shared.selection. Store has no persisted device selection, while Linux saves devicePath. Restart silently returns OpenShark to automatic selection.
 - **Smallest proposed change:** Persist a stable selected-device identity with a clear automatic-selection option and safe missing-device handling; validate collection identity on reconnect.
 - **If skipped:** A user who selected a particular device can configure a different matching device after restarting.
-- **Evidence:** [src/device.rs:L42](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs); [src/profiles.rs:L11](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs); [Linux settings.cpp:L242](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/settings.cpp#L242).
+- **Evidence:** [src/device.rs:L42](../../src/device.rs); [src/profiles.rs:L11](../../src/profiles.rs); [Linux settings.cpp:L242](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/settings.cpp#L242).
 - **Confidence:** Confirmed persistence difference; impact depends on having multiple matching devices. **Not implemented in this review.**
 ### A9. Macro IDs lack a complete lifecycle contract
 
@@ -95,7 +95,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** Changing an existing macro ID uploads the new ID but neither clears the old device slot nor updates button assignments using it. There is no whole-macro delete action. Global Config validation also does not reject duplicate IDs loaded from settings, although the editor rejects duplicate edits.
 - **Smallest proposed change:** Document ID edits as copy-to-new-slot unless a true move is implemented; validate unique IDs on load/save, and define local deletion vs device deletion only using supported protocol operations.
 - **If skipped:** Old mapped macros can remain active while the UI shows a different ID, and hand-edited duplicate IDs can collapse uploads into the same pages.
-- **Evidence:** [macro editor](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/macro_editor.rs); [src/protocol.rs:L194](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs); [src/device.rs:L113](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs).
+- **Evidence:** [macro editor](../../src/ui/macro_editor.rs); [src/protocol.rs:L194](../../src/protocol.rs); [src/device.rs:L113](../../src/device.rs).
 - **Confidence:** Source-proven lifecycle/validation gaps; hardware deletion semantics are not established by the Linux repo. **Not implemented in this review.**
 ### A10. Existing fixtures do not validate the current app
 
@@ -103,7 +103,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** The default packet test expects the old Linux five-stage mask/defaults, while Config::default now differs. UI fixtures still click stage-0 although the compact editor uses dpi-slot-0. Passing release compilation does not validate the redesigned synchronization queue.
 - **Smallest proposed change:** Rebaseline protocol fixtures, add pure tests for dialect normalization/encoding and rapid-edit state transitions, and update current UI IDs before using the suite as acceptance evidence. No test run was performed here.
 - **If skipped:** Future test failures mix stale expectations with real bugs, and unsafe changes can hide behind an apparently substantial suite.
-- **Evidence:** [src/tests.rs:L12](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/tests/legacy/software.rs); [src/ui/tests.rs:L71](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/tests/legacy/ui.rs); [src/ui/pages/overview.rs:L46](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs).
+- **Evidence:** [src/tests.rs:L12](../../tests/legacy/software.rs); [src/ui/tests.rs:L71](../../tests/legacy/ui.rs); [src/ui/pages/overview.rs:L46](../../src/ui/pages/overview.rs).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 ### A11. The popup Settings shortcut can trap the Device details action
 
@@ -111,7 +111,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** Opening Settings from the popup leaves quick_section=Some(Settings). The Settings Device details button sets page=Device but does not clear quick_section, so render still selects Settings. The sidebar works because it clears the override.
 - **Smallest proposed change:** Route the Device details action through the same navigation helper or clear the quick-section override when setting Page::Device.
 - **If skipped:** The Device details button appears unresponsive specifically after popup navigation.
-- **Evidence:** [src/ui/pages/settings.rs:L120](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/settings.rs); [src/ui/shell.rs:L331](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs); [src/ui/mod.rs:L82](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/mod.rs).
+- **Evidence:** [src/ui/pages/settings.rs:L120](../../src/ui/pages/settings.rs); [src/ui/shell.rs:L331](../../src/ui/shell.rs); [src/ui/mod.rs:L82](../../src/ui/mod.rs).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 ### A12. Deep-sleep boundaries produce different packets
 
@@ -119,7 +119,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** At 16, 32 and 48 minutes, Linux computes the upper bucket with floor((minutes-1)/16), while ours uses minutes & F0. The upper nibble differs exactly at those boundaries even when speed and brightness match.
 - **Smallest proposed change:** Verify those boundary packets against firmware/official evidence before choosing one packing rule. Keep current bytes until that review is authorized.
 - **If skipped:** Boundary durations may be represented differently from the requested label on one firmware family.
-- **Evidence:** [Linux device/attackshark_device.cpp:L507](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/device/attackshark_device.cpp#L507); [src/protocol.rs:L228](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs).
+- **Evidence:** [Linux device/attackshark_device.cpp:L507](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/device/attackshark_device.cpp#L507); [src/protocol.rs:L228](../../src/protocol.rs).
 - **Confidence:** Confirmed byte disagreement; which implementation is correct is not established by comparison alone. **Not implemented in this review.**
 
 ## Nice to have
@@ -130,7 +130,7 @@ Read-only inspection of ten retained local logs found **2,883 received packets w
 - **Problem:** Linux disables/explains its custom-color button outside those two modes. Our lighting picker remains active in Off/Neon/DPI modes, inviting changes that do not visibly change the current effect.
 - **Smallest proposed change:** Disable the picker for those modes or label the value as a saved custom color for Static/Breathing. Preserve the chosen value without pretending it controls a rainbow/DPI effect.
 - **If skipped:** Users can mistake expected firmware behavior for a broken color picker.
-- **Evidence:** [Linux atsx11.cpp:L309](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/atsx11.cpp#L309); [src/ui/pages/overview.rs:L295](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs).
+- **Evidence:** [Linux atsx11.cpp:L309](https://github.com/iago-fragnan/attack-shark-x11-linux/blob/7216382660c1999c1ed4fde75a821b8f05fd5637/atsx11.cpp#L309); [src/ui/pages/overview.rs:L295](../../src/ui/pages/overview.rs).
 - **Confidence:** Source-proven. **Not implemented in this review.**
 
 ## Feature-by-feature comparison

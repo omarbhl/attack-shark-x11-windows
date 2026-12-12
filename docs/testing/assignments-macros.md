@@ -2,7 +2,7 @@
 
 This suite checks the backend's read/write/readback/restoration path. It does not automatically click mouse buttons, type into other apps or play a macro. Physical effects remain separate manual checks.
 
-The wrapper is [`scripts/test-assignments-macros.ps1`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/scripts/test-assignments-macros.ps1). The dedicated example uses shared production encoding and the same production worker for both authorized reads and writes, capturing the reader's raw responses for strict comparison. It opens no separate feature-read handle. Its verification-only worker blocks every setting-write report except `08` and `09`, and disables automatic background lighting restoration. The older timer diagnostic remains separate and unchanged.
+The wrapper is [`scripts/test-assignments-macros.ps1`](../../scripts/test-assignments-macros.ps1). The dedicated example uses shared production encoding and the same production worker for both authorized reads and writes, capturing the reader's raw responses for strict comparison. It opens no separate feature-read handle. Its verification-only worker blocks every setting-write report except `08` and `09`, and disables automatic background lighting restoration. The older timer diagnostic remains separate and unchanged.
 
 **Current hardware result:** the USB session reproduced acknowledged mapping writes/restores whose readback did not match. Original core settings were recovered and verified; the complete matrix is not accepted. Macro reads were invalid, so no macro writes were attempted. Read the [session report](../history/assignment-macro-session-2026-12-06.md) before further physical runs.
 

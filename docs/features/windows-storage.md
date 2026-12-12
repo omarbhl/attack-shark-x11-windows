@@ -12,7 +12,7 @@ Closing to tray or minimizing removes the main settings view and releases its la
 
 The Tray icon page owns Start with Windows, Close window to tray, live status and Battery number icon. These are local preferences and send no HID command. Startup records the current executable path, so keep it in a permanent location before enabling it.
 
-Battery number icon switches between supplied logo/ring artwork (off/default) and numeric artwork (on). Older settings default to the logo. Numeric mode includes normal/charging percentages 0–100; known charging uses the matching underlined number, unavailable telemetry uses unknown and disconnected takes priority. Zero differs from unknown. Taskbar levels are red at 0–5%, amber at 6–20%, Snow above 20%, with separate state artwork. See the [battery contract](connection-battery.md).
+Battery number icon switches between supplied logo/ring artwork (off/default) and numeric artwork (on). Older settings default to the logo. Numeric mode includes normal/charging percentages 0–100; known charging uses the matching underlined number, unavailable telemetry uses unknown and disconnected takes priority. Zero differs from unknown. The numeric icon and popup percentage use four configurable colors. Defaults are red at 0–5%, amber at 6–20%, Snow above 20% and lavender while charging. Use **Tray icon → Percentage colors** to preview or reset them. Colors are stored locally in `tray_colors` and never sent to the mouse. See the [battery contract](connection-battery.md).
 
 Style participates in the icon cache key, so changes apply even at unchanged percentage. Only the current bitmap is retained. Embedded numeric artwork uses outlined lettering without requiring external fonts. Explorer restart, scaling, notifications and taskbar contrast remain physical Windows acceptance items.
 
@@ -28,6 +28,6 @@ Rotating session logs live under `%LOCALAPPDATA%\attackshark-x11-windows\logs`. 
 
 For a failed check, record transport, expected/actual behavior and marker in [implementation status](../implementation-status.md). Software tests, fixture captures and actual mouse/Windows observations are separate; see [testing](../testing.md).
 
-## v2.0.0 identity migration
+## v1.0.0 identity migration
 
-The app/package/executable is now `attackshark-x11-windows`. On startup, valid legacy `OpenShark/settings.json` is loaded and saved to the new settings path only when the destination is absent. The old file is untouched; corrupt legacy or current files remain preserved. A legacy enabled startup entry is enabled under the new product name/path before the old entry is disabled. The legacy single-instance identifiers remain intentionally compatible so v1/v2 cannot run competing workers. No mouse programming is part of migration.
+The app/package/executable is now `attackshark-x11-windows`. On startup, valid legacy `OpenShark/settings.json` is loaded and saved to the new settings path only when the destination is absent. The old file is untouched; corrupt legacy or current files remain preserved. A legacy enabled startup entry is enabled under the new product name/path before the old entry is disabled. The legacy single-instance identifiers remain intentionally compatible so legacy and current versions cannot run competing workers. No mouse programming is part of migration.

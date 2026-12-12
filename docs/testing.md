@@ -22,7 +22,7 @@ cargo fetch
 
 The runner uses cached dependencies, excludes frontend checks and writes its own result summary under ignored `artifacts/backend-tests/latest/`. Its result count is a subset, not the full-suite total.
 
-Independent reference fixtures live in [tests/reference/](https://github.com/omarbhl/attack-shark-x11-windows/tree/dev/tests/reference); [tests/legacy/](https://github.com/omarbhl/attack-shark-x11-windows/tree/dev/tests/legacy) contains inactive historical fixtures. Protocol encoding follows the pinned source documented in [protocol](protocol.md). Do not treat historical fixtures or older test counts as a current pass.
+Independent reference fixtures live in [tests/reference/](../tests/reference); [tests/legacy/](../tests/legacy) contains inactive historical fixtures. Protocol encoding follows the pinned source documented in [protocol](protocol.md). Do not treat historical fixtures or older test counts as a current pass.
 
 ## Physical acceptance
 

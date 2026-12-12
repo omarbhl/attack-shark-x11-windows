@@ -2,7 +2,7 @@
 
 Status: implemented; manual acceptance pending. UI: dedicated Button assignments and Macros sidebar pages. Implementation: `src/ui/pages/buttons.rs` (mapping), `src/ui/pages/macros.rs` and `src/ui/macro_editor.rs` (macros), `Config::buttons_report`, `Macro::reports`, `src/settings_read.rs`, serialized jobs in `src/device.rs`.
 
-**Hardware status: macro uploads/playback are untested.** USB macro reads were attempted and failed validation; no macro writes, bindings or playback were tested in that session. Editor/encoding software checks do not establish firmware acceptance.
+**Hardware status**  Windows playback runs in the app. Native macro uploads have timed out on X11 hardware and remain experimental.
 
 ## Button assignments
 
@@ -49,24 +49,18 @@ The list's ellipsis opens Advanced button options: numeric parameter editors, ad
 Native previews: default window (`artifacts/button-assignments-1.9.2/buttons-default.png`, local evidence) and small window (`artifacts/button-assignments-1.9.2/buttons-small.png`, local evidence), rendered with simulated telemetry, HID and persistence disabled. Smaller windows retain the existing editor scrolling. Physical acceptance remains manual.
 
 ## Macro Studio
-The supplied reference defines the two-pane layout: searchable library at left, selected sequence editor at right. The editor retains the app shell, monochrome glass, Inter/JetBrains Mono and lavender selection. The toolbar, sequence header and playback footer remain outside the sequence scroller; the library scrolls independently. Default 1360×768 and minimum 960×640 layouts are covered by software geometry checks and native fixture captures.
 
-Library search is case-insensitive and never writes hardware. New Macro allocates an unused ID 1–255. Rename uses the existing 20 UTF-8-byte validation. Duplicate copies mode, loops, color and actions into an unused ID; its name is truncated at character boundaries to fit the appended ` copy` suffix. Delete locally requires inline confirmation and removes only the local definition: it does not erase the onboard ID or rewrite bindings.
+1. Choose **New macro**, then **No repeat**, **Repeat while held**, **Toggle**, or **Sequence**. For a fixed number of runs, use **No repeat** and set **Runs**.
+2. Use **Record** for keyboard input or **+** to insert mouse clicks and keys. Select a timeline event to edit its key, direction or delay. A press needs a matching release in the same phase.
+3. For a sequence, edit **On press**, **While held** and **On release** separately. A standard delay overrides individual timings without deleting them.
+4. Use **Save** to return to the library. Assign the macro from the editor or **Button assignments**. Keep the app running in the tray for Windows playback, including sequences and standard delays.
 
-Select an action to edit its press/release type, readable key/button choice and delay in place. Advanced retains raw HID input for usages outside the common key menu. Insert supports press/release before or after selection; with no selection it appends. Insert uses the current raw key/delay values (initially A/100 ms). Selected-row tools move up/down, duplicate, delete or clear the sequence. Delays remain attached to events, rather than introducing a separate firmware delay event. Every candidate is checked by the unchanged macro encoder before replacing valid configuration. Numeric/name edits retain the 350 ms edit pause; discrete operations use the existing serialized synchronization path.
+For a repeating click, choose **Repeat while held**, add one left-click pair and select a click rate. Assign it to **Back** using Windows playback. Release Back to stop.
 
-Undo/Redo retains at most 64 validated library snapshots during the current UI session. It covers macro edits, creation/deletion/duplication and committed recording; it does not undo mouse-button bindings or promise to erase previously uploaded IDs. A device read or profile replacement resets the history, and mismatched externally changed macro data cannot be overwritten by stale Undo. Invalid input keeps the last valid configuration and blocks synchronization through the shared validation state.
-
-Record captures keyboard input while the editor is focused. Stop validates and commits the draft, appending releases for held keys. Selection/page changes discard an uncommitted recording. Manual edits and history operations are blocked during recording. This remains keyboard capture; mouse press/release events can be inserted manually using the named mouse usages.
-
-The header shows action count and single-sequence duration (sum of event delays, excluding repeat behavior). Playback exposes only Fixed loop, Until key press and While held. Loop count is editable only for Fixed loop and is preserved for the other modes. Capacity displays actual encoded bytes out of 100, counting two/four bytes according to event delay. Advanced replaces the table area with macro ID, raw HID code, indicator color and read-by-ID controls, keeping the footer visible. ID changes do not rebind buttons automatically.
-
-Assign to button writes the supported custom-macro binding `[18, 0, macro_id]` to one explicitly selected programmable slot. It preserves all other configuration and uses the existing button report. The existing Button assignments page remains available. Save is represented by honest local/sync feedback; there is no additional Apply/Save workflow. Host Test playback, execution-speed transformation, global mouse recording and standalone Delay rows remain deferred.
-
-Assets come from the user-provided `openshark-ui-icons.zip`; see [icon provenance](../../assets/ui/ICON_SOURCES.md). Native screenshots use simulated data with HID and persistence disabled: Macro Studio previews (`artifacts/macros-studio-1.9.2`, local evidence). No physical macro playback was tested for this update.
+The PC stores Windows assignments with a local macro ID. The mouse receives the button notification mapping. A sequence has a separate 100-byte limit for each phase. The Windows player stops on disconnect, cancellation or the five-minute safety limit. Native uploads require an individually acknowledged page sequence and matching readback before binding.
 
 ## Read/write verification
 
 The shared macro reader rejects a checksum-valid response for an ID other than the requested ID. The [prepared test guide](../testing/assignments-macros.md) covers immutable raw backups, verified restoration of all mapping slots, macro field/raw readback and guarded wired/wireless workflows. The dedicated verification worker permits only mapping/macro setting writes and suppresses background lighting restoration. Automated tests never trigger playback. Actual mouse and OS effects remain manual acceptance.
 
-The [USB session](../history/assignment-macro-session-2026-12-06.md) reproduced acknowledged mapping writes/restores with mismatched readback; original bytes were recovered. Invalid macro readbacks prevented a restorable baseline, so physical macro uploads remain untested. Software coverage does not close these limitations.
+The [USB session](../history/assignment-macro-session-2026-12-06.md) reproduced acknowledged mapping writes/restores with mismatched readback; original bytes were recovered. Invalid macro readbacks prevented a restorable baseline, so that session skipped uploads. Later attempts timed out on the first page. Software coverage does not close these limitations.

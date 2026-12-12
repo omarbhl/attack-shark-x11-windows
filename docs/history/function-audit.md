@@ -48,61 +48,61 @@ Each row records a source review. A row without an issue ID means no additional 
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Controller::new`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L63) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::status`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L93) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::apply_changes`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L101) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::read_settings`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L136) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::is_reading`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L142) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::select_profile`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L146) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::read_macro`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L152) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Controller::select`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L157) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Worker as Drop::drop`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L169) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`change`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L177) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`message`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L180) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`incoming`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L190) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`received`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L205) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::wired`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L226) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::feature_len`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L227) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::last_ack`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L228) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::set_last_ack`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L229) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::write`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L230) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::read`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L231) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::recover`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L232) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::verify_setting`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L233) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::now`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L234) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`CommandIo::pause`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L237) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::wired`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L242) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::feature_len`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L245) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::last_ack`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L248) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::set_last_ack`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L251) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::write`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L254) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::read`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L261) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::verify_setting`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L264) | Fixed/reviewed: A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as CommandIo::recover`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L267) | Fixed/reviewed: A20 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as crate::settings_read::FeatureIo::send`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L299) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`Link as crate::settings_read::FeatureIo::get`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L302) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`physical_key`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L312) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`open_path`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L325) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`is_telemetry`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L334) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`read_input`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L340) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`run`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L364) | Fixed/reviewed: A07, A08, A09 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`AckTimeout as std::fmt::Display::fmt`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L763) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`retry_missing_ack`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L773) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`read_with_recovery`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L793) | Fixed/reviewed: A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`send`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L830) | Fixed/reviewed: A20, A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`verify_after_timeout`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L876) | Fixed/reviewed: A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
-| [x] | [`send_once`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/device.rs#L928) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::new`](../../src/device.rs#L63) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::status`](../../src/device.rs#L93) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::apply_changes`](../../src/device.rs#L101) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::read_settings`](../../src/device.rs#L136) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::is_reading`](../../src/device.rs#L142) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::select_profile`](../../src/device.rs#L146) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::read_macro`](../../src/device.rs#L152) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Controller::select`](../../src/device.rs#L157) | Fixed/reviewed: A07 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Worker as Drop::drop`](../../src/device.rs#L169) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`change`](../../src/device.rs#L177) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`message`](../../src/device.rs#L180) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`incoming`](../../src/device.rs#L190) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`received`](../../src/device.rs#L205) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::wired`](../../src/device.rs#L226) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::feature_len`](../../src/device.rs#L227) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::last_ack`](../../src/device.rs#L228) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::set_last_ack`](../../src/device.rs#L229) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::write`](../../src/device.rs#L230) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::read`](../../src/device.rs#L231) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::recover`](../../src/device.rs#L232) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::verify_setting`](../../src/device.rs#L233) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::now`](../../src/device.rs#L234) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`CommandIo::pause`](../../src/device.rs#L237) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::wired`](../../src/device.rs#L242) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::feature_len`](../../src/device.rs#L245) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::last_ack`](../../src/device.rs#L248) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::set_last_ack`](../../src/device.rs#L251) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::write`](../../src/device.rs#L254) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::read`](../../src/device.rs#L261) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::verify_setting`](../../src/device.rs#L264) | Fixed/reviewed: A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as CommandIo::recover`](../../src/device.rs#L267) | Fixed/reviewed: A20 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as crate::settings_read::FeatureIo::send`](../../src/device.rs#L299) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`Link as crate::settings_read::FeatureIo::get`](../../src/device.rs#L302) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`physical_key`](../../src/device.rs#L312) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`open_path`](../../src/device.rs#L325) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`is_telemetry`](../../src/device.rs#L334) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`read_input`](../../src/device.rs#L340) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`run`](../../src/device.rs#L364) | Fixed/reviewed: A07, A08, A09 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`AckTimeout as std::fmt::Display::fmt`](../../src/device.rs#L763) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`retry_missing_ack`](../../src/device.rs#L773) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`read_with_recovery`](../../src/device.rs#L793) | Fixed/reviewed: A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`send`](../../src/device.rs#L830) | Fixed/reviewed: A20, A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`verify_after_timeout`](../../src/device.rs#L876) | Fixed/reviewed: A21 | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
+| [x] | [`send_once`](../../src/device.rs#L928) | Reviewed; no additional confirmed defect | Scripted command/read sequencing, ACK, retry, collection identity and cancellation tests. Real HID remains manual. |
 
 ### src/diagnostics.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`folder`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/diagnostics.rs#L23) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
-| [x] | [`init`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/diagnostics.rs#L32) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
-| [x] | [`event`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/diagnostics.rs#L82) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
-| [x] | [`packet`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/diagnostics.rs#L116) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
-| [x] | [`marker`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/diagnostics.rs#L125) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
-| [x] | [`open_folder`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/diagnostics.rs#L131) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
+| [x] | [`folder`](../../src/diagnostics.rs#L23) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
+| [x] | [`init`](../../src/diagnostics.rs#L32) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
+| [x] | [`event`](../../src/diagnostics.rs#L82) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
+| [x] | [`packet`](../../src/diagnostics.rs#L116) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
+| [x] | [`marker`](../../src/diagnostics.rs#L125) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
+| [x] | [`open_folder`](../../src/diagnostics.rs#L131) | Reviewed; no additional confirmed defect | Static review of bounded local logging and error paths; native file rotation/shell behavior remains manual. |
 
 ### src/icon.rs
 
@@ -124,168 +124,168 @@ Each row records a source review. A row without an issue ID means no additional 
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Model::new`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L37) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::persist`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L90) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::edited`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L100) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::apply`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L114) | Fixed/reviewed: A09, A10 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::select_stage`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L153) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::request_read`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L164) | Fixed/reviewed: A07 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::request_macro`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L169) | Fixed/reviewed: A07 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::request_profile`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L181) | Fixed/reviewed: A07, A09 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::initialize_profile`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L203) | Fixed/reviewed: A06 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::next_stage`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L237) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::set_polling_rate`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L244) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::next_polling_rate`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L252) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::lighting_enabled`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L260) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::write_unconfirmed`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L263) | Fixed/reviewed: A09 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::set_lighting_enabled`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L266) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::toggle_lighting`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L280) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::toggle_autorun`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L285) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::poll`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L291) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::update_status`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L302) | Fixed/reviewed: A08, A14 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
-| [x] | [`Model::battery_label`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/model.rs#L429) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::new`](../../src/model.rs#L37) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::persist`](../../src/model.rs#L90) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::edited`](../../src/model.rs#L100) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::apply`](../../src/model.rs#L114) | Fixed/reviewed: A09, A10 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::select_stage`](../../src/model.rs#L153) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::request_read`](../../src/model.rs#L164) | Fixed/reviewed: A07 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::request_macro`](../../src/model.rs#L169) | Fixed/reviewed: A07 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::request_profile`](../../src/model.rs#L181) | Fixed/reviewed: A07, A09 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::initialize_profile`](../../src/model.rs#L203) | Fixed/reviewed: A06 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::next_stage`](../../src/model.rs#L237) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::set_polling_rate`](../../src/model.rs#L244) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::next_polling_rate`](../../src/model.rs#L252) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::lighting_enabled`](../../src/model.rs#L260) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::write_unconfirmed`](../../src/model.rs#L263) | Fixed/reviewed: A09 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::set_lighting_enabled`](../../src/model.rs#L266) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::toggle_lighting`](../../src/model.rs#L280) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::toggle_autorun`](../../src/model.rs#L285) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::poll`](../../src/model.rs#L291) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::update_status`](../../src/model.rs#L302) | Fixed/reviewed: A08, A14 | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
+| [x] | [`Model::battery_label`](../../src/model.rs#L429) | Reviewed; no additional confirmed defect | Hardware-free model sequencing, validation, recovery, initialization and event tests. |
 
 ### src/platform.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`wide`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L14) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`Instance as Drop::drop`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L24) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`Instance::show_requested`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L33) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`single_instance`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L40) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`Instance::show_requested`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L70) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`single_instance`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L75) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`capabilities`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L87) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`HidD_GetPreparsedData`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L99) | Reviewed; no additional confirmed defect; interface/FFI declaration | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`HidD_FreePreparsedData`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L103) | Reviewed; no additional confirmed defect; interface/FFI declaration | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`HidP_GetCaps`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L104) | Reviewed; no additional confirmed defect; interface/FFI declaration | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`capabilities`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L137) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`autorun`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L140) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`autorun_enabled`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L148) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`set_autorun`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L153) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`native_window`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L165) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`post_window_message`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L173) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`window_drag`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L189) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`begin_move`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L213) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`begin_resize`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L219) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`toggle_maximize`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L227) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`minimize`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L245) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`activate`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L257) | Fixed/reviewed: A16 | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`is_minimized`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L262) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`tray_popup_bounds`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L276) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`remove_popup_frame`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L334) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`main_window_bounds`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L415) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
-| [x] | [`main_window_min_size`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/platform.rs#L433) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`wide`](../../src/platform.rs#L14) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`Instance as Drop::drop`](../../src/platform.rs#L24) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`Instance::show_requested`](../../src/platform.rs#L33) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`single_instance`](../../src/platform.rs#L40) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`Instance::show_requested`](../../src/platform.rs#L70) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`single_instance`](../../src/platform.rs#L75) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`capabilities`](../../src/platform.rs#L87) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`HidD_GetPreparsedData`](../../src/platform.rs#L99) | Reviewed; no additional confirmed defect; interface/FFI declaration | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`HidD_FreePreparsedData`](../../src/platform.rs#L103) | Reviewed; no additional confirmed defect; interface/FFI declaration | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`HidP_GetCaps`](../../src/platform.rs#L104) | Reviewed; no additional confirmed defect; interface/FFI declaration | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`capabilities`](../../src/platform.rs#L137) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`autorun`](../../src/platform.rs#L140) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`autorun_enabled`](../../src/platform.rs#L148) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`set_autorun`](../../src/platform.rs#L153) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`native_window`](../../src/platform.rs#L165) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`post_window_message`](../../src/platform.rs#L173) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`window_drag`](../../src/platform.rs#L189) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`begin_move`](../../src/platform.rs#L213) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`begin_resize`](../../src/platform.rs#L219) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`toggle_maximize`](../../src/platform.rs#L227) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`minimize`](../../src/platform.rs#L245) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`activate`](../../src/platform.rs#L257) | Fixed/reviewed: A16 | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`is_minimized`](../../src/platform.rs#L262) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`tray_popup_bounds`](../../src/platform.rs#L276) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`remove_popup_frame`](../../src/platform.rs#L334) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`main_window_bounds`](../../src/platform.rs#L415) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
+| [x] | [`main_window_min_size`](../../src/platform.rs#L433) | Reviewed; no additional confirmed defect | Static Windows API/geometry review; native calls and multi-monitor behavior require manual acceptance. |
 
 ### src/profiles.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Store as Default::default`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L22) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`path`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L35) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`Store::mouse_artwork`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L43) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`Store::side_artwork`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L50) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`Store::load`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L56) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`Store::load_from`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L59) | Fixed/reviewed: A12 | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`Store::save`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L97) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`Store::save_to`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L100) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`preset`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L142) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
-| [x] | [`profile_name`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/profiles.rs#L173) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store as Default::default`](../../src/profiles.rs#L22) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`path`](../../src/profiles.rs#L35) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store::mouse_artwork`](../../src/profiles.rs#L43) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store::side_artwork`](../../src/profiles.rs#L50) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store::load`](../../src/profiles.rs#L56) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store::load_from`](../../src/profiles.rs#L59) | Fixed/reviewed: A12 | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store::save`](../../src/profiles.rs#L97) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`Store::save_to`](../../src/profiles.rs#L100) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`preset`](../../src/profiles.rs#L142) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
+| [x] | [`profile_name`](../../src/profiles.rs#L173) | Reviewed; no additional confirmed defect | Isolated storage roundtrip, migration, invalid-data preservation and profile-name tests. |
 
 ### src/protocol.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`read_stages`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L29) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config as Default::default`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L41) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`default_buttons`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L83) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::validate`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L143) | Fixed/reviewed: A11 | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::dpi_report`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L202) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::lighting_report`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L225) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::buttons_report`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L247) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::profile_report`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L256) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::reports`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L270) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Config::changes`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L284) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`checksum`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L304) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`encode_dpi`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L308) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`decode_dpi`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L333) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Macro as Default::default`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L351) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`Macro::reports`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L369) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
-| [x] | [`parse`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/protocol.rs#L425) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`read_stages`](../../src/protocol.rs#L29) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config as Default::default`](../../src/protocol.rs#L41) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`default_buttons`](../../src/protocol.rs#L83) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::validate`](../../src/protocol.rs#L143) | Fixed/reviewed: A11 | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::dpi_report`](../../src/protocol.rs#L202) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::lighting_report`](../../src/protocol.rs#L225) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::buttons_report`](../../src/protocol.rs#L247) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::profile_report`](../../src/protocol.rs#L256) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::reports`](../../src/protocol.rs#L270) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Config::changes`](../../src/protocol.rs#L284) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`checksum`](../../src/protocol.rs#L304) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`encode_dpi`](../../src/protocol.rs#L308) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`decode_dpi`](../../src/protocol.rs#L333) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Macro as Default::default`](../../src/protocol.rs#L351) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`Macro::reports`](../../src/protocol.rs#L369) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
+| [x] | [`parse`](../../src/protocol.rs#L425) | Reviewed; no additional confirmed defect | Independent Haruka fixtures plus exhaustive byte/domain/checksum tests. |
 
 ### src/settings_read.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`FeatureIo::send`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L9) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`FeatureIo::get`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L10) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`FeatureIo::pause`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L11) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`HidDevice as FeatureIo::send`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L16) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`HidDevice as FeatureIo::get`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L19) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`get`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L23) | Fixed/reviewed: A21, A22 | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`sum`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L82) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`read`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L90) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`matches_setting`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L103) | Fixed/reviewed: A21 | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`decode_settings`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L115) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`read_macro`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L181) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
-| [x] | [`decode_macro`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/settings_read.rs#L185) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`FeatureIo::send`](../../src/settings_read.rs#L9) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`FeatureIo::get`](../../src/settings_read.rs#L10) | Reviewed; no additional confirmed defect; interface/FFI declaration | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`FeatureIo::pause`](../../src/settings_read.rs#L11) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`HidDevice as FeatureIo::send`](../../src/settings_read.rs#L16) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`HidDevice as FeatureIo::get`](../../src/settings_read.rs#L19) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`get`](../../src/settings_read.rs#L23) | Fixed/reviewed: A21, A22 | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`sum`](../../src/settings_read.rs#L82) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`read`](../../src/settings_read.rs#L90) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`matches_setting`](../../src/settings_read.rs#L103) | Fixed/reviewed: A21 | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`decode_settings`](../../src/settings_read.rs#L115) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`read_macro`](../../src/settings_read.rs#L181) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
+| [x] | [`decode_macro`](../../src/settings_read.rs#L185) | Reviewed; no additional confirmed defect | Scripted A0 authorization, decoding, malformed/corrupt data and transport failure tests. |
 
 ### src/tray.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Runtime::active_model`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L34) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`with_model`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L41) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`install`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L51) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`show_window`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L151) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`close_window`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L208) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`minimize_window`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L216) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`detach_ui`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L223) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`unload_window`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L243) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`refresh`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L258) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`release_images`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L308) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`init_ui`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L331) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`show_popup`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L338) | Fixed/reviewed: A02 | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`dismiss_popup_if`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L396) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`close_popup`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L405) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`refresh_popup`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L412) | Fixed/reviewed: A02 | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
-| [x] | [`show_section`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray.rs#L421) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`Runtime::active_model`](../../src/tray.rs#L34) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`with_model`](../../src/tray.rs#L41) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`install`](../../src/tray.rs#L51) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`show_window`](../../src/tray.rs#L151) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`close_window`](../../src/tray.rs#L208) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`minimize_window`](../../src/tray.rs#L216) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`detach_ui`](../../src/tray.rs#L223) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`unload_window`](../../src/tray.rs#L243) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`refresh`](../../src/tray.rs#L258) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`release_images`](../../src/tray.rs#L308) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`init_ui`](../../src/tray.rs#L331) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`show_popup`](../../src/tray.rs#L338) | Fixed/reviewed: A02 | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`dismiss_popup_if`](../../src/tray.rs#L396) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`close_popup`](../../src/tray.rs#L405) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`refresh_popup`](../../src/tray.rs#L412) | Fixed/reviewed: A02 | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
+| [x] | [`show_section`](../../src/tray.rs#L421) | Reviewed; no additional confirmed defect | Static lifetime/action review and shared-state tests; real Explorer/focus/close cycles remain manual. |
 
 ### src/tray_popup.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Snapshot::from_model`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L30) | Fixed/reviewed: A09, A15 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`decode_png`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L106) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`prepare_artwork`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L115) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`TrayPopup::new`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L125) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`TrayPopup::update_snapshot`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L155) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`TrayPopup::shortcut`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L164) | Fixed/reviewed: A01 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`label`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L203) | Reviewed; no additional confirmed defect | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`symbol_icon`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L206) | Reviewed; no additional confirmed defect | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
-| [x] | [`TrayPopup as Render::render`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/tray_popup.rs#L213) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`Snapshot::from_model`](../../src/tray_popup.rs#L30) | Fixed/reviewed: A09, A15 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`decode_png`](../../src/tray_popup.rs#L106) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`prepare_artwork`](../../src/tray_popup.rs#L115) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`TrayPopup::new`](../../src/tray_popup.rs#L125) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`TrayPopup::update_snapshot`](../../src/tray_popup.rs#L155) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`TrayPopup::shortcut`](../../src/tray_popup.rs#L164) | Fixed/reviewed: A01 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`label`](../../src/tray_popup.rs#L203) | Reviewed; no additional confirmed defect | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`symbol_icon`](../../src/tray_popup.rs#L206) | Reviewed; no additional confirmed defect | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
+| [x] | [`TrayPopup as Render::render`](../../src/tray_popup.rs#L213) | Fixed/reviewed: A02 | Headless rendering, snapshot tests and inspected native cold first-frame capture. |
 
 ### src/ui/controls.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`text`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L4) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`row`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L7) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`panel`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L10) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`icon`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L22) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`heading`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L28) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::field`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L54) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::toggle`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L64) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::dropdown`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L102) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::profile_menu`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L140) | Fixed/reviewed: A04, A14 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::mouse_photo`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L176) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::polling_rates`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/controls.rs#L203) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`text`](../../src/ui/controls.rs#L4) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`row`](../../src/ui/controls.rs#L7) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`panel`](../../src/ui/controls.rs#L10) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`icon`](../../src/ui/controls.rs#L22) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`heading`](../../src/ui/controls.rs#L28) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::field`](../../src/ui/controls.rs#L54) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::toggle`](../../src/ui/controls.rs#L64) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::dropdown`](../../src/ui/controls.rs#L102) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::profile_menu`](../../src/ui/controls.rs#L140) | Fixed/reviewed: A04, A14 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::mouse_photo`](../../src/ui/controls.rs#L176) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::polling_rates`](../../src/ui/controls.rs#L203) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/mod.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::open_section`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/mod.rs#L71) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::open_section`](../../src/ui/mod.rs#L71) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### Macro editor (formerly src/ui/pages/advanced.rs)
 
@@ -293,98 +293,98 @@ Each row records a source review. A row without an issue ID means no additional 
 |---|---|---|---|
 | [x] | `editor` (`src/ui/pages/advanced.rs`, historical source) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 | [x] | `Ui::button_controls` (`src/ui/pages/advanced.rs`, historical source) | Fixed/reviewed: A03, A04, A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::sync_macro_fields`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/macro_editor.rs) | Fixed/reviewed: A03, A04 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::edit_macro`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/macro_editor.rs) | Fixed/reviewed: A03, A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::insert_macro_action`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/macro_editor.rs) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::macro_controls`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/macros.rs) | Fixed/reviewed: A07, A19 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::sync_macro_fields`](../../src/ui/macro_editor.rs) | Fixed/reviewed: A03, A04 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::edit_macro`](../../src/ui/macro_editor.rs) | Fixed/reviewed: A03, A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::insert_macro_action`](../../src/ui/macro_editor.rs) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::macro_controls`](../../src/ui/pages/macros.rs) | Fixed/reviewed: A07, A19 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/pages/device.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::device_page`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/device.rs#L4) | Fixed/reviewed: A07 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::device_page`](../../src/ui/pages/device.rs#L4) | Fixed/reviewed: A07 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/pages/lighting.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::lighting_controls`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/lighting.rs#L6) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::lighting_controls`](../../src/ui/pages/lighting.rs#L6) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/pages/overview.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::mouse_preview`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L6) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::sensitivity_controls`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L60) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::response_controls`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L370) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::power_controls`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L453) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::battery_summary`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L517) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::device_rail`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L572) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::overview`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/overview.rs#L593) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::mouse_preview`](../../src/ui/pages/overview.rs#L6) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::sensitivity_controls`](../../src/ui/pages/overview.rs#L60) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::response_controls`](../../src/ui/pages/overview.rs#L370) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::power_controls`](../../src/ui/pages/overview.rs#L453) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::battery_summary`](../../src/ui/pages/overview.rs#L517) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::device_rail`](../../src/ui/pages/overview.rs#L572) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::overview`](../../src/ui/pages/overview.rs#L593) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/pages/profiles.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::profiles`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/profiles.rs#L4) | Fixed/reviewed: A06, A07, A13 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::profiles`](../../src/ui/pages/profiles.rs#L4) | Fixed/reviewed: A06, A07, A13 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/pages/settings.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::appearance_settings`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/settings.rs#L5) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::diagnostic_settings`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/settings.rs#L43) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::settings`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/settings.rs#L76) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::appearance_settings`](../../src/ui/pages/settings.rs#L5) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::diagnostic_settings`](../../src/ui/pages/settings.rs#L43) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::settings`](../../src/ui/pages/settings.rs#L76) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/pages/tray_icon.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`preference`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/tray_icon.rs#L5) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::tray_icon_settings`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/pages/tray_icon.rs#L21) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`preference`](../../src/ui/pages/tray_icon.rs#L5) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::tray_icon_settings`](../../src/ui/pages/tray_icon.rs#L21) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/shell.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::navigation`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L7) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::nav_button`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L101) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::window_chrome`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L143) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::sync_badge`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L202) | Fixed/reviewed: A09, A15 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::page_header`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L231) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::connection_strip`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L323) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui as Render::render`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L384) | Fixed/reviewed: A04, A09 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`resize_grips`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/shell.rs#L510) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::navigation`](../../src/ui/shell.rs#L7) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::nav_button`](../../src/ui/shell.rs#L101) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::window_chrome`](../../src/ui/shell.rs#L143) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::sync_badge`](../../src/ui/shell.rs#L202) | Fixed/reviewed: A09, A15 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::page_header`](../../src/ui/shell.rs#L231) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::connection_strip`](../../src/ui/shell.rs#L323) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui as Render::render`](../../src/ui/shell.rs#L384) | Fixed/reviewed: A04, A09 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`resize_grips`](../../src/ui/shell.rs#L510) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/state.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`Ui::with_model`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L8) | Fixed/reviewed: A03, A05, A19 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::values`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L240) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::read_field`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L254) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::sync_fields`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L279) | Fixed/reviewed: A04 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::sync_button_fields`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L296) | Fixed/reviewed: A04 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::set_editor_error`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L304) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::refresh_validity`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L325) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::discrete`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L332) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::step_selected_dpi`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L338) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::mark_test`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L353) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::battery_color`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L365) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`Ui::sync_sliders`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L385) | Fixed/reviewed: A03 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`parse_field`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L426) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`stepped_dpi`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/state.rs#L476) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::with_model`](../../src/ui/state.rs#L8) | Fixed/reviewed: A03, A05, A19 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::values`](../../src/ui/state.rs#L240) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::read_field`](../../src/ui/state.rs#L254) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::sync_fields`](../../src/ui/state.rs#L279) | Fixed/reviewed: A04 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::sync_button_fields`](../../src/ui/state.rs#L296) | Fixed/reviewed: A04 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::set_editor_error`](../../src/ui/state.rs#L304) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::refresh_validity`](../../src/ui/state.rs#L325) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::discrete`](../../src/ui/state.rs#L332) | Fixed/reviewed: A05 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::step_selected_dpi`](../../src/ui/state.rs#L338) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::mark_test`](../../src/ui/state.rs#L353) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::battery_color`](../../src/ui/state.rs#L365) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`Ui::sync_sliders`](../../src/ui/state.rs#L385) | Fixed/reviewed: A03 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`parse_field`](../../src/ui/state.rs#L426) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`stepped_dpi`](../../src/ui/state.rs#L476) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ### src/ui/theme.rs
 
 | Reviewed | Function | Work / result | Evidence / limit |
 |---|---|---|---|
-| [x] | [`glass_fill`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/theme.rs#L23) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`silver_fill`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/theme.rs#L30) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`glass_shadows`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/theme.rs#L37) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`init`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/theme.rs#L45) | Fixed/reviewed: A18 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`asset`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/theme.rs#L109) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
-| [x] | [`rasterize`](https://github.com/omarbhl/attack-shark-x11-windows/blob/dev/src/ui/theme.rs#L140) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`glass_fill`](../../src/ui/theme.rs#L23) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`silver_fill`](../../src/ui/theme.rs#L30) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`glass_shadows`](../../src/ui/theme.rs#L37) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`init`](../../src/ui/theme.rs#L45) | Fixed/reviewed: A18 | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`asset`](../../src/ui/theme.rs#L109) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
+| [x] | [`rasterize`](../../src/ui/theme.rs#L140) | Reviewed; no additional confirmed defect | Headless UI/control regressions and source review; real input/window appearance remains manual. |
 
 ## Tooling reviewed
 

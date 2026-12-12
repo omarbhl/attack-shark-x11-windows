@@ -1,8 +1,8 @@
 # Implementation status and manual acceptance
 
-Current application: **2.0.0**. All manual boxes are user-owned and intentionally unchecked. The latest full software suite passed **126 tests** without physical HID access; that is not all-feature hardware acceptance. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
+Current application: **1.0.0**. All manual boxes are user-owned and intentionally unchecked. The v1.0.0 release suite passed 258 checks across three targets, including shared tests. These used simulated devices. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
 
-**Macros and onboard profile selection are untested on hardware.** Macro read attempts failed validation; physical upload/playback and switching between onboard banks remain unverified. Keep their acceptance boxes unchecked.
+**Manual acceptance**  Automated tests cover the captured slot 2 response and Windows macro playback logic. Leave hardware checks open until verified on the target build.
 
 ## Automatic synchronization
 
@@ -67,17 +67,18 @@ Current application: **2.0.0**. All manual boxes are user-owned and intentionall
 
 - [ ] Search is case-insensitive and does not write settings; library selection remains usable.
 - [ ] Create, rename and duplicate keep IDs unique and names within 20 UTF-8 bytes, including multibyte names.
-- [ ] Local deletion requires confirmation, explains retained onboard data/bindings and can be undone.
+- [ ] Local deletion requires confirmation and resets assigned Windows buttons.
 - [ ] Select rows and edit readable keys/buttons, press/release type and delays in place.
 - [ ] Insert before/after selection, move up/down, duplicate/delete actions and clear the sequence.
 - [ ] Keyboard usages and mouse `F1`–`F5` encode correctly; Advanced raw HID preserves access to other usages.
 - [ ] Delays accept 10–50,000 ms in 10 ms steps, including both sides of the 1270 ms boundary.
 - [ ] Encoded capacity rejects more than 100 bytes without replacing the last valid sequence.
-- [ ] Action count, single-pass duration and actual byte usage update correctly.
+- [ ] Action count and single-pass duration update correctly.
 - [ ] Undo/Redo restore edits within the UI session; reads/profile changes invalidate stale history.
 - [ ] Focused keyboard recording commits only on Stop, balances held keys and cancels on navigation/selection changes.
 - [ ] Manual edits/history stay blocked during recording; unsupported/overflow recording retains prior data.
-- [ ] Fixed loop, Until key press and While held play correctly; loop count 1–255 is editable for Fixed loop.
+- [ ] No repeat, fixed counts, Toggle and Repeat while held work on the assigned button.
+- [ ] Sequence runs the press, hold and release phases in order. Standard delay can be switched back to recorded timing.
 - [ ] Three `0x09` pages run in order with individual confirmation; a failed page stops later pages.
 - [ ] Verify a full 100-byte macro with nonzero final action byte against the documented upstream checksum exclusion.
 - [ ] Read by ID reproduces name, mode, loops, RGB and actions without an unintended write.
@@ -86,7 +87,7 @@ Current application: **2.0.0**. All manual boxes are user-owned and intentionall
 
 ## Profiles and readback
 
-- [ ] Local presets/load/save/replace/delete persist correctly; replacement/deletion can be cancelled.
+- [ ] Local presets/load/save/rename/duplicate/replace/delete persist correctly; replacement/deletion can be cancelled.
 - [ ] Loading a local configuration syncs changed groups; saving one does not erase an onboard bank.
 - [ ] Onboard count 1–5 cannot strand the selected bank.
 - [ ] Selecting each initialized bank reads its settings instead of overwriting it with local defaults.
@@ -122,13 +123,13 @@ Current application: **2.0.0**. All manual boxes are user-owned and intentionall
 
 Historical confirmed test runs remain in [history](history/); they do not pre-tick these release acceptance items. No battery-runtime estimate, Bluetooth, host macro playback or execution-speed control is claimed.
 
-## v2.0.0 upgrade acceptance
+## v1.0.0 upgrade acceptance
 
-- [ ] UI, tooltip, executable properties and logs show AttackShark X11 Windows v2.0.0.
-- [ ] A first v2 launch migrates valid OpenShark settings only when the new destination is absent, preserving the original.
+- [ ] UI, tooltip, executable properties and logs show AttackShark X11 Windows v1.0.0.
+- [ ] A first v1.0.0 launch migrates valid OpenShark settings only when the new destination is absent, preserving the original.
 - [ ] Existing new settings take precedence; corrupt legacy/current files are not overwritten.
 - [ ] An enabled legacy startup entry moves to the new executable without losing the user's enabled preference.
-- [ ] Older/newer builds cannot run competing workers; quit the old tray process before launching v2.
+- [ ] Older/newer builds cannot run competing workers; quit the old tray process before launching v1.0.0.
 
 ## Assignment and macro read/write verification
 
@@ -139,4 +140,4 @@ Historical confirmed test runs remain in [history](history/); they do not pre-ti
 - [ ] Failure/restore journals remain honest; no later test runs after an unconfirmed restore.
 - [ ] Manual playback and OS action effects pass independently of stored-byte readback.
 
-Software verification passed 126 application checks plus the 55-check diagnostic example (with shared checks overlapping). These do not tick the physical boxes. The [USB session](history/assignment-macro-session-2026-12-06.md) stopped on mapping ACK/readback disagreement; original core bytes were recovered and verified. No valid macro baseline was obtained, so macro writes remain untested. Commands are in the [test guide](testing/assignments-macros.md).
+The [USB session](history/assignment-macro-session-2026-12-06.md) stopped on mapping ACK/readback disagreement; original core bytes were recovered and verified. That session did not establish a valid onboard macro baseline. Commands are in the [test guide](testing/assignments-macros.md).
