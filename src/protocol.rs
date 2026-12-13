@@ -21,6 +21,9 @@ pub struct Config {
     pub brightness: u8,
     pub speed: u8,
     pub angle_snap: bool,
+    // Upper nibbles in report 04 belong to the active device slot, never a PC preset.
+    #[serde(skip)]
+    pub tracking_flags: [u8; 2],
     pub ripple: bool,
     pub debounce: u8,
     pub sleep: f32,
@@ -64,6 +67,7 @@ impl Default for Config {
             brightness: 8,
             speed: 3,
             angle_snap: false,
+            tracking_flags: [0; 2],
             ripple: true,
             debounce: 8,
             sleep: 0.5,
@@ -205,8 +209,8 @@ impl Config {
             4,
             56,
             self.profile,
-            self.angle_snap as u8,
-            self.ripple as u8,
+            (self.tracking_flags[0] & 0xf0) | self.angle_snap as u8,
+            (self.tracking_flags[1] & 0xf0) | self.ripple as u8,
             self.active_stages,
         ]);
         for (i, dpi) in self.dpi.iter().enumerate() {

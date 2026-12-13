@@ -17,6 +17,11 @@ enum Signal {
 }
 
 impl Player {
+    pub fn playing(&self) -> bool {
+        self.running
+            .as_ref()
+            .is_some_and(|(_, _, task)| !task.is_finished())
+    }
     pub fn configure(&mut self, config: Option<&Config>) {
         let bindings: Vec<_> = config
             .into_iter()

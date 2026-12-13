@@ -63,6 +63,8 @@ impl Snapshot {
         let reading = model.device.is_reading();
         let sync_label = if model.status.connected.is_none() {
             "Offline"
+        } else if model.recovering() {
+            "Recovering…"
         } else if reading {
             "Reading…"
         } else if failed {
@@ -217,7 +219,7 @@ fn symbol_icon(name: &str, size: f32) -> Svg {
         .text_color(rgb(SNOW))
 }
 impl Render for TrayPopup {
-    fn render(&mut self, window: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let s = &self.snapshot;
         let compact =
             window.viewport_size().height < px(360.) || window.viewport_size().width < px(360.);
@@ -444,7 +446,7 @@ impl Render for TrayPopup {
                 .gap(px(5.))
                 .child(
                     Button::new("popup-open")
-                        .ghost()
+                        .custom(crate::ui::theme::primary_button(cx))
                         .w_full()
                         .h(px(34.))
                         .rounded(px(12.))
@@ -763,7 +765,7 @@ mod tests {
         m.status.result = Some((1, m.store.config.clone(), false));
         let s = Snapshot::from_model(&m);
         assert!(!s.can_change);
-        assert_eq!(s.sync_label, "Unconfirmed");
+        assert_eq!(s.sync_label, "Recovering…");
         m.status.battery_seen = Some(Instant::now() - Duration::from_secs(61));
         assert_eq!(Snapshot::from_model(&m).battery, "—");
         assert_eq!(Snapshot::from_model(&m).battery_percent, None);

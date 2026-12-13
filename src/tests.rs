@@ -315,7 +315,7 @@ fn renamed_app_migrates_settings_without_overwriting_existing_or_corrupt_files()
 }
 
 #[test]
-fn custom_percentage_colors_leave_logo_and_unknown_states_alone() {
+fn custom_colors_apply_to_the_ring_and_digits() {
     use crate::icon::{TrayState::*, tray_icon};
     let palette = [0x123456, 0x345678, 0x987654, 0xBC1234];
     for (state, i) in [
@@ -326,18 +326,19 @@ fn custom_percentage_colors_leave_logo_and_unknown_states_alone() {
         (Level(21), 0),
         (Level(100), 0),
         (Charging(Some(17)), 3),
+        (Charging(None), 3),
     ] {
         assert_eq!(state.percentage_color(palette), Some(palette[i]));
         assert_ne!(
             tray_icon(state, true, palette).unwrap(),
             tray_icon(state, true, crate::profiles::TRAY_COLORS).unwrap()
         );
-        assert_eq!(
+        assert_ne!(
             tray_icon(state, false, palette).unwrap(),
             tray_icon(state, false, crate::profiles::TRAY_COLORS).unwrap()
         );
     }
-    for state in [Disconnected, Unknown, Charging(None)] {
+    for state in [Disconnected, Unknown] {
         assert_eq!(state.percentage_color(palette), None);
     }
 }

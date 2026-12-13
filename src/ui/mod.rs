@@ -79,6 +79,9 @@ pub struct Ui {
 }
 
 impl Ui {
+    pub(crate) fn recording_active(&self) -> bool {
+        self.recording.is_some()
+    }
     pub(crate) fn open_section(&mut self, section: Option<QuickSection>, cx: &mut Context<Self>) {
         self.recording = None;
         self.page = match section {

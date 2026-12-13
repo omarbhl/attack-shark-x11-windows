@@ -25,6 +25,7 @@ pub struct Model {
     pub handled_result: u64,
     pub handled_stage: u64,
     pub save_enabled: bool,
+    save_failed: bool,
     pub alert: u8,
     pub logged_message: String,
     pub queued_config: Config,
@@ -33,7 +34,17 @@ pub struct Model {
     pub needs_field_sync: bool,
     pub macro_index: usize,
     pub rebind_macro: Option<(usize, u8)>,
+    recovery: Recovery,
+    pub updates: crate::updates::Updates,
 }
+#[derive(Clone, Default)]
+struct Recovery {
+    attempts: usize,
+    due: Option<Instant>,
+    // Preserve only edits newer than the failed batch. Never replay the batch.
+    baseline: Option<Config>,
+}
+const BACKOFF_MS: [u64; 3] = [450, 1500, 4000];
 // Only carry edits made against the same bank. Untouched fields always come
 // from the mouse, even when they share a report with a pending change.
 fn merge_pending(current: &mut Config, before: &Config, draft: &Config) {
@@ -122,6 +133,7 @@ impl Model {
             handled_result: 0,
             handled_stage: 0,
             save_enabled: save_enabled && !cfg!(test),
+            save_failed: false,
             alert: 100,
             logged_message: String::new(),
             queued_config,
@@ -130,11 +142,15 @@ impl Model {
             needs_field_sync: false,
             macro_index: 0,
             rebind_macro: None,
+            recovery: Recovery::default(),
+            updates: Default::default(),
         }
     }
     pub fn persist(&mut self) {
         if self.save_enabled {
-            if let Err(e) = self.store.save() {
+            let saved = self.store.save();
+            self.save_failed = saved.is_err();
+            if let Err(e) = saved {
                 self.message = format!("Could not save settings: {e}");
             }
         } else {
@@ -234,9 +250,55 @@ impl Model {
         self.edit_delay = Duration::from_millis(180);
     }
     pub fn request_read(&mut self) {
+        self.recovery = Recovery::default();
         self.dirty_at = None;
         self.device.read_settings();
         self.message = "Reading mouse settings…".into();
+    }
+    pub fn recovering(&self) -> bool {
+        self.write_unconfirmed()
+            && (self.recovery.attempts < BACKOFF_MS.len() || self.device.is_reading())
+    }
+    pub fn retry_sync(&mut self) {
+        if self.device.is_reading() {
+            return;
+        }
+        self.recovery.attempts = 0;
+        self.recovery.due = Some(Instant::now());
+        self.recover_sync(Instant::now());
+    }
+    fn recover_sync(&mut self, now: Instant) {
+        if self.status.connected.is_none() || !self.write_unconfirmed() {
+            self.recovery = Recovery::default();
+            return;
+        }
+        if self.status.reading || self.device.is_reading() || self.in_flight.is_some() {
+            return;
+        }
+        let i = self.recovery.attempts;
+        let Some(delay) = BACKOFF_MS.get(i) else {
+            // A receiver can stay connected while the mouse sleeps. Wait for
+            // fresh telemetry rather than continuously probing a sleeping X11.
+            let after = *self
+                .recovery
+                .due
+                .get_or_insert(now + Duration::from_secs(30));
+            if self.status.battery_seen.is_some_and(|t| t >= after) {
+                self.recovery.attempts = 0;
+                self.recovery.due = Some(now);
+            }
+            return;
+        };
+        let due = self
+            .recovery
+            .due
+            .get_or_insert(now + Duration::from_millis(*delay));
+        if now >= *due && self.device.recover_settings(i == 1) {
+            self.recovery.attempts += 1;
+            self.recovery.due = None;
+            self.message = "Recovering · reading the active mouse profile…".into();
+            crate::diagnostics::event("SYNC_RECOVERY", format!("read={} reopen={}", i + 1, i == 1));
+        }
     }
     pub fn request_macro(&mut self, id: u8) {
         if self.in_flight.is_some() || self.dirty_at.is_some() || self.device.is_reading() {
@@ -283,6 +345,7 @@ impl Model {
         }
         let config = Config {
             profile: self.store.config.profile,
+            tracking_flags: self.store.config.tracking_flags,
             profile_count: self.store.config.profile_count,
             macros: self.store.config.macros.clone(),
             ..Config::default()
@@ -361,6 +424,17 @@ impl Model {
         }
     }
     pub fn poll(&mut self, cx: &mut App) {
+        if self.updates.poll(
+            self.store.check_updates,
+            self.store.skipped_version.as_deref(),
+        ) {
+            cx.show_system_notification(SystemNotification {
+                tag: "update".into(),
+                title: "AttackShark X11 update available".into(),
+                body: "Open Settings to review and install the new version.".into(),
+                actions: vec![],
+            });
+        }
         self.update_status(self.device.status(), |p| {
             cx.show_system_notification(SystemNotification {
                 tag: "battery".into(),
@@ -371,6 +445,31 @@ impl Model {
         });
         cx.defer(|cx| crate::tray::refresh(cx));
     }
+    fn update_busy(&self) -> bool {
+        !self.valid
+            || self.in_flight.is_some()
+            || self.dirty_at.is_some()
+            || self.device.update_busy()
+            || self.status.reading
+            || (self.write_unconfirmed() && self.recovering())
+    }
+    pub fn try_install(&mut self, cx: &mut App) {
+        if self.update_busy() || !crate::updates::idle() {
+            return;
+        }
+        let result = (|| -> anyhow::Result<()> {
+            anyhow::ensure!(
+                self.save_enabled && !self.save_failed,
+                "Save your changes before updating. Your settings file was left intact."
+            );
+            Store::backup_before_update()?;
+            self.updates.install()
+        })();
+        match result {
+            Ok(()) => cx.defer(|cx| cx.dispatch_action(&crate::tray::Quit)),
+            Err(e) => self.updates.fail(e.to_string()),
+        }
+    }
     fn update_status(&mut self, next: Status, mut notify_battery: impl FnMut(u8)) {
         if self.status.message != next.message && !next.message.is_empty() {
             self.message = next.message.clone();
@@ -379,6 +478,7 @@ impl Model {
             || self.status.connected.as_ref().map(|d| &d.path)
                 != next.connected.as_ref().map(|d| &d.path);
         if connection_changed {
+            self.recovery = Recovery::default();
             self.rebind_macro = None;
             self.handled_result = self.sequence;
             self.in_flight = None;
@@ -398,6 +498,9 @@ impl Model {
                     self.confirmed = Some(c.clone());
                     self.queued_config = c.clone();
                 } else {
+                    if next.write_blocked && !connection_changed {
+                        self.recovery.baseline = Some(c.clone());
+                    }
                     self.dirty_at = None;
                     self.confirmed = None;
                 }
@@ -423,7 +526,7 @@ impl Model {
             self.handled_stage = next.stage_revision;
             if let Some(stage) = next.hardware_stage {
                 // A stage echo from an older write must not replace a newer local choice.
-                if self.in_flight.is_none() && self.dirty_at.is_none() {
+                if self.in_flight.is_none() && self.dirty_at.is_none() && !next.write_blocked {
                     self.store.config.stage = stage;
                 }
                 if let Some(c) = self.confirmed.as_mut() {
@@ -481,6 +584,9 @@ impl Model {
             self.read_revision = next.read_revision;
             self.in_flight = None;
             let pending = self.dirty_at.take();
+            if next.read_config.is_none() && next.write_blocked {
+                self.dirty_at = pending;
+            }
             if let Some(mut config) = next.read_config.clone() {
                 // Reading the settings reports does not read the macro bank.
                 // The worker may carry an older copy from the last upload.
@@ -494,7 +600,34 @@ impl Model {
                     }
                 }
                 let before_read = std::mem::replace(&mut self.queued_config, config.clone());
-                if pending.is_some()
+                if self.recovery.attempts > 0 && !next.write_blocked {
+                    self.confirmed = Some(config.clone());
+                    let base = self.recovery.baseline.as_ref().unwrap_or(&before_read);
+                    if (self.recovery.baseline.is_some() || pending.is_some())
+                        && self.valid
+                        && config.profile == base.profile
+                        && config.profile == self.store.config.profile
+                    {
+                        let mut draft = config.clone();
+                        merge_pending(&mut draft, base, &self.store.config);
+                        // Only queue newer absolute controls. A mapping, profile
+                        // or partial macro requires another explicit user action.
+                        draft.buttons = config.buttons;
+                        draft.profile_count = config.profile_count;
+                        if draft != config
+                            && draft.validate().is_ok()
+                            && draft
+                                .changes(&config)
+                                .iter()
+                                .all(|r| matches!(r[0], 4 | 5 | 6))
+                        {
+                            config = draft;
+                            self.dirty_at = Some(Instant::now());
+                        }
+                    }
+                    self.rebind_macro = None;
+                    self.message = "Sync recovered · current mouse settings reloaded".into();
+                } else if pending.is_some()
                     && !self.write_unconfirmed()
                     && self.valid
                     && config.profile == self.store.config.profile
@@ -513,6 +646,7 @@ impl Model {
             }
         }
         self.status = next;
+        self.recover_sync(Instant::now());
         let active = self.status.connected.is_some()
             && !self.status.reading
             && !self.write_unconfirmed()
@@ -529,7 +663,7 @@ impl Model {
             .dirty_at
             .is_some_and(|at| at.elapsed() >= self.edit_delay)
         {
-            if self.valid && self.status.connected.is_some() {
+            if self.valid && self.status.connected.is_some() && !self.write_unconfirmed() {
                 self.apply();
             }
         }

@@ -14,6 +14,7 @@ mod tests;
 mod tray;
 mod tray_popup;
 mod ui;
+mod updates;
 use gpui_kit::*;
 use std::borrow::Cow;
 struct Assets;
@@ -47,6 +48,9 @@ impl AssetSource for Assets {
     }
 }
 fn main() -> anyhow::Result<()> {
+    if updates::run_helper()? {
+        return Ok(());
+    }
     let logging_error = diagnostics::init().err().map(|e| e.to_string());
     let result = run(logging_error);
     match &result {
@@ -93,6 +97,9 @@ fn run(logging_error: Option<String>) -> anyhow::Result<()> {
             };
             if !hidden || !tray_ready {
                 tray::show_window(cx);
+            }
+            if tray_ready && (hidden || cx.global::<tray::Runtime>().window.is_some()) {
+                updates::startup_ready();
             }
         });
     Ok(())

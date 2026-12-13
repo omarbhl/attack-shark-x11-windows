@@ -1,17 +1,19 @@
 # Documentation
 
-Current application: **AttackShark X11 Windows 1.0.1**. Implemented behavior and physical acceptance are separate.
+Current application: **AttackShark X11 Windows 1.1.0**. Implemented behavior and physical acceptance are separate.
 
-See the [release notes](release-notes/v1.0.1.md) for the tray fix and [v1.0.0 notes](release-notes/v1.0.0.md) for features and hardware limitations.
+See the [v1.1.0 release notes](release-notes/v1.1.0.md) for upgrade instructions and the [known issues](known-issues.md) for hardware limitations.
 
 | Document | Owns |
 | --- | --- |
+| [Software updates](features/updates.md) | Installation, backups, rollback and release signing |
 | [Usage](usage.md) | Running, pages, tray controls, storage and recovery |
 | [Feature contracts](features/README.md) | Current UI behavior, limits and implementation ownership |
 | [Protocol](protocol.md) | Exact packets, framing and pinned external authority |
 | [Architecture](architecture.md) | Modules, model, worker and window lifetime |
 | [Visual system](visual-theme.md) | Current Lunar Glass implementation and user-requested overrides |
 | [Testing](testing.md) | Software commands, safe boundaries and hardware acceptance |
+| [v1.1.0 release notes](release-notes/v1.1.0.md) | Signed updates, sync recovery and tray colors |
 | [v1.0.1 release notes](release-notes/v1.0.1.md) | White mouse alignment in the tray popup |
 | [Assignment/macro test guide](testing/assignments-macros.md) | Explicit read/write/readback/restore commands and manual playback checks |
 | [USB assignment/macro session](history/assignment-macro-session-2026-12-06.md) | Current physical failures, verified recovery and remaining acceptance work |

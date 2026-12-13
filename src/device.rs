@@ -61,6 +61,7 @@ struct Shared {
     selection: Option<String>,
     selection_changed: bool,
     read: Option<(u8, u8)>,
+    reopen_for_read: bool,
     read_macro: Option<u8>,
 }
 #[derive(Clone)]
@@ -73,6 +74,13 @@ struct Worker {
     thread: Option<thread::JoinHandle<()>>,
 }
 impl Controller {
+    #[cfg(test)]
+    pub(crate) fn take_recovery_read(&self) -> Option<bool> {
+        let mut s = self.worker.shared.lock().unwrap();
+        assert_eq!(s.read.take()?, (0, 0));
+        s.status.reading = false;
+        Some(std::mem::take(&mut s.reopen_for_read))
+    }
     #[cfg(test)]
     pub(crate) fn take_test_job(&self) -> Option<(u64, Config, Vec<Vec<u8>>)> {
         self.worker.shared.lock().unwrap().job.take()
@@ -93,6 +101,7 @@ impl Controller {
             selection: None,
             selection_changed: false,
             read: None,
+            reopen_for_read: false,
             read_macro: None,
         }));
         let stop = Arc::new(AtomicBool::new(false));
@@ -181,13 +190,39 @@ impl Controller {
     }
     pub fn read_settings(&self) {
         let mut shared = self.worker.shared.lock().unwrap_or_else(|e| e.into_inner());
+        shared.reopen_for_read = false;
         shared.job = None;
         shared.read = Some((0, 0));
         shared.status.reading = true;
     }
+    pub fn recover_settings(&self, reopen: bool) -> bool {
+        let mut s = self.worker.shared.lock().unwrap_or_else(|e| e.into_inner());
+        if s.verification_only
+            || s.selection_changed
+            || s.status.reading
+            || s.job.is_some()
+            || s.read.is_some()
+            || s.read_macro.is_some()
+        {
+            return false;
+        }
+        s.reopen_for_read = reopen;
+        s.read = Some((0, 0));
+        s.status.reading = true;
+        true
+    }
     pub fn is_reading(&self) -> bool {
         let s = self.worker.shared.lock().unwrap_or_else(|e| e.into_inner());
         s.status.reading || s.read.is_some() || s.read_macro.is_some()
+    }
+    pub fn update_busy(&self) -> bool {
+        let s = self.worker.shared.lock().unwrap_or_else(|e| e.into_inner());
+        s.player.playing()
+            || s.selection_changed
+            || s.job.is_some()
+            || s.status.reading
+            || s.read.is_some()
+            || s.read_macro.is_some()
     }
     pub fn select_profile(&self, profile: u8, count: u8) {
         let mut shared = self.worker.shared.lock().unwrap_or_else(|e| e.into_inner());
@@ -205,6 +240,7 @@ impl Controller {
         let mut s = self.worker.shared.lock().unwrap_or_else(|e| e.into_inner());
         s.selection = path;
         s.selection_changed = true;
+        s.reopen_for_read = false;
         s.job = None;
         s.read = None;
         s.read_macro = None;
@@ -653,7 +689,10 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                 }
             }
         }
-        let read = s.lock().unwrap_or_else(|e| e.into_inner()).read.take();
+        let (read, reopen) = {
+            let mut sh = s.lock().unwrap_or_else(|e| e.into_inner());
+            (sh.read.take(), std::mem::take(&mut sh.reopen_for_read))
+        };
         if let Some((profile, count)) = read {
             lighting = None;
             let result = (|| -> anyhow::Result<Config> {
@@ -693,6 +732,10 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                         }
                     }
                 }
+                if reopen && profile == 0 {
+                    change(&s, |v| v.recovery.reopens += 1);
+                    l.recover()?;
+                }
                 let config = read_with_recovery(l, &s, &stop, || {
                     crate::settings_read::read(l, l.feature_len)
                 })?;
@@ -715,11 +758,14 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                         status.read_config = Some(config);
                         status.result = None;
                         status.write_blocked = false;
+                        status.reading = false;
+                        status.read_revision += 1;
                     });
                     message(&s, "Settings read from mouse".into());
                 }
                 Err(error) => {
-                    if profile > 0
+                    if link.is_some()
+                        || profile > 0
                         || error.is::<crate::settings_read::InvalidSettings>()
                         || s.lock()
                             .unwrap_or_else(|e| e.into_inner())
@@ -732,14 +778,12 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                     change(&s, |status| {
                         status.read_config = None;
                         status.write_blocked = quarantine;
+                        status.reading = false;
+                        status.read_revision += 1;
                     });
                     message(&s, format!("Could not read mouse settings: {error:#}"));
                 }
             }
-            change(&s, |status| {
-                status.reading = false;
-                status.read_revision += 1;
-            });
         }
         let macro_id = s
             .lock()
@@ -887,9 +931,7 @@ fn run(s: Arc<Mutex<Shared>>, stop: Arc<AtomicBool>) {
                     }
                     message(
                         &s,
-                        format!(
-                            "Apply incomplete: {e}. Reconnect or read settings from Device before retrying."
-                        ),
+                        format!("Apply incomplete: {e}. Checking mouse settings automatically."),
                     );
                     quarantine = true;
                     change(&s, |status| status.write_blocked = true);

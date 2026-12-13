@@ -71,6 +71,41 @@ impl FeatureIo for Script {
     }
 }
 #[test]
+fn angle_toggle_preserves_tracking_flags_and_matches_only_correct_readback() {
+    for on in [true, false] {
+        for ripple in [true, false] {
+            let original = Config {
+                angle_snap: !on,
+                ripple,
+                tracking_flags: [0x20, 0x10],
+                ..Default::default()
+            };
+            let mut responses = vec![];
+            authorize(&mut responses, 12, 0, original.profile_report());
+            for id in [4, 5, 6, 8] {
+                let report = original.reports().into_iter().find(|r| r[0] == id).unwrap();
+                authorize(&mut responses, id, original.profile, report);
+            }
+            let mut observed = read(&Script::new(responses), 134).unwrap();
+            assert_eq!(observed.angle_snap, !on);
+            observed.angle_snap = on;
+            let expected = observed.dpi_report();
+            assert_eq!(expected[3], 0x20 | on as u8);
+            assert_eq!(expected[4], 0x10 | ripple as u8);
+            assert_eq!(&expected[4..50], &original.dpi_report()[4..50]);
+            for (report, matched) in [(original.dpi_report(), false), (expected.clone(), true)] {
+                let mut steps = vec![];
+                authorize(&mut steps, 12, 0, original.profile_report());
+                authorize(&mut steps, 4, original.profile, report);
+                assert_eq!(
+                    matches_setting(&Script::new(steps), 134, &expected).unwrap(),
+                    matched
+                );
+            }
+        }
+    }
+}
+#[test]
 fn readback_verification_requires_matching_profile_values_and_valid_checksums() {
     let config = Config::default();
     for expected in config
