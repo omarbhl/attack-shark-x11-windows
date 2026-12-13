@@ -11,7 +11,9 @@
 
 Formerly OpenShark. This is an independent project, not official Attack Shark software.
 
-**[Download v1.0.1 for Windows x64](https://github.com/omarbhl/attack-shark-x11-windows/releases/download/v1.0.1/attackshark-x11-windows.exe)** · [Release notes and checksums](https://github.com/omarbhl/attack-shark-x11-windows/releases/tag/v1.0.1)
+**[Download v1.1.0 for Windows x64](https://github.com/omarbhl/attack-shark-x11-windows/releases/download/v1.1.0/attackshark-x11-windows.exe)** · [Release notes and checksums](https://github.com/omarbhl/attack-shark-x11-windows/releases/tag/v1.1.0)
+
+Upgrading from v1.0.1 or earlier? Quit the old app from the tray and replace its EXE manually once. For future releases, use **Settings → Software updates**.
 
 **Working** — Battery reporting, tray controls, DPI, polling, lighting, button assignments, saved PC profiles and Windows macro playback. Keep the app or tray running for playback.
 
@@ -42,7 +44,7 @@ Binaries belong in GitHub Releases, not the source tree. If a release asset is u
 | **Tray icon** | Logo/ring or numeric battery artwork with customizable status colors, Start with Windows and close-to-tray preferences |
 | **Profiles** | Save, rename and duplicate PC profiles or switch among up to five onboard slots |
 | **Device** | Connection selection, discovery, reconnect and authorized reads |
-| **Settings** | Appearance preferences and diagnostics |
+| **Settings** | [Signed software updates](docs/features/updates.md) in v1.1.0, appearance preferences and diagnostics |
 
 DPI labels span **50–25,000** using the reference driver's encoding and quantization. High-range labels are not a guarantee of exact physical resolution; source edge cases remain documented. Polling supports **125 / 250 / 500 / 1000 Hz**. Debounce accepts even **4–50 ms** values. Unsupported LOD and Motion Sync controls are absent.
 
@@ -90,7 +92,7 @@ The popup shows real connection/battery state and follows the saved artwork pref
 
 ## Upgrading from OpenShark
 
-Quit the old tray app before starting v1.0.1. If the new settings file is absent, valid settings from `%LOCALAPPDATA%\OpenShark\settings.json` are copied into the new location. The original remains untouched. Existing or corrupt destination data is not silently overwritten. Settings schema version 2 is separate from the app's v1.0.1 release number.
+Quit the old tray app before starting the new version. If the new settings file is absent, valid settings from `%LOCALAPPDATA%\OpenShark\settings.json` are copied into the new location. The original remains untouched. Existing or corrupt destination data is not silently overwritten. Settings schema version 2 is separate from the application release number.
 
 | Data | Location |
 | --- | --- |

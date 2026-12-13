@@ -198,6 +198,7 @@ pub(crate) fn decode_settings(p: &[u8], d: &[u8], l: &[u8], r: &[u8], b: &[u8]) 
         .checked_sub(1)
         .ok_or_else(|| anyhow::anyhow!("Invalid active stage"))? as usize;
     config.angle_snap = d[3] & 15 == 1;
+    config.tracking_flags = [d[3] & 0xf0, d[4] & 0xf0];
     config.ripple = d[4] & 15 == 1;
     config.indicator = d[49];
     for i in 0..8 {

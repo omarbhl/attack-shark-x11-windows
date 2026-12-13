@@ -213,6 +213,7 @@ impl Ui {
             let current = &self.model.store.config;
             config.profile = current.profile;
             config.profile_count = current.profile_count;
+            config.tracking_flags = current.tracking_flags;
             if PRESETS.contains(&name) {
                 config.buttons = current.buttons;
                 config.macros = current.macros.clone();

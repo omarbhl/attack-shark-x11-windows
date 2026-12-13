@@ -172,6 +172,46 @@ fn harness(cx: &mut TestAppContext) -> (Entity<Ui>, &mut VisualTestContext) {
     cx.update(|w, cx| w.render_frame(cx));
     (holder.borrow().as_ref().unwrap().clone(), cx)
 }
+#[gpui_kit::test]
+fn updater_controls_fit_and_skip_is_local(cx: &mut TestAppContext) {
+    let (ui, cx) = harness(cx);
+    ui.update(cx, |s, cx| {
+        s.page = Page::Settings;
+        s.model.updates.offer = Some(crate::updates::preview());
+        cx.notify();
+    });
+    for (width, height) in [(1360., 768.), (1100., 720.)] {
+        cx.simulate_resize(size(px(width), px(height)));
+        cx.update(|w, cx| {
+            w.render_frame(cx);
+            for id in [
+                "update-check",
+                "update-now",
+                "release-notes",
+                "update-skip",
+                "auto-updates",
+            ] {
+                let control = w.find(id);
+                let bounds = control.bounds();
+                assert!(
+                    control.visible()
+                        && bounds.right() <= px(width)
+                        && bounds.bottom() <= px(height),
+                    "{id} {bounds:?}"
+                );
+            }
+        });
+    }
+    cx.update(|w, cx| {
+        w.click("update-skip", cx);
+        w.render_frame(cx);
+    });
+    ui.read_with(cx, |s, _| {
+        assert_eq!(s.model.store.skipped_version.as_deref(), Some("1.1.1"));
+        assert!(s.model.updates.offer.is_none());
+        assert!(s.model.device.take_test_job().is_none());
+    });
+}
 fn field(ui: &Entity<Ui>, index: usize, value: &str, cx: &mut VisualTestContext) {
     ui.update_in(cx, |s, w, cx| {
         s.fields[index].update(cx, |f, cx| f.set_value(value, w, cx));
@@ -511,6 +551,15 @@ fn tracking_and_light_switches_reverse_without_losing_settings(cx: &mut TestAppC
         let before = ui.read_with(cx, |s, _| s.model.store.config.clone());
         cx.update(|w, cx| w.click(id, cx));
         cx.update(|w, cx| w.render_frame(cx));
+        if id == "angle" {
+            ui.read_with(cx, |s, _| {
+                let config = &s.model.store.config;
+                assert_eq!(config.angle_snap, !before.angle_snap);
+                assert_eq!(config.ripple, before.ripple);
+                assert_eq!(config.changes(&before), vec![config.dpi_report()]);
+                assert!(s.model.dirty_at.is_some());
+            });
+        }
         cx.update(|w, cx| w.click(id, cx));
         cx.update(|w, cx| w.render_frame(cx));
         assert_eq!(

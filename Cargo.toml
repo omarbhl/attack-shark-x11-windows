@@ -1,12 +1,15 @@
 [package]
 name = "attackshark-x11-windows"
-version = "1.0.1"
+version = "1.1.0"
 edition = "2024"
 description = "Windows configurator for the Attack Shark X11 mouse"
 license = "MIT"
 repository = "https://github.com/omarbhl/attack-shark-x11-windows"
 
 [dependencies]
+ring = "0.17.14"
+semver = "1"
+tempfile = "3"
 anyhow = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 hidapi = "2"
@@ -26,7 +29,7 @@ ui-tests = ["gpui-kit/test-support"]
 winresource = "0.1"
 
 [target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Threading", "Win32_Devices_HumanInterfaceDevice", "Win32_Storage_FileSystem", "Win32_Security"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Threading", "Win32_System_SystemInformation", "Win32_Devices_HumanInterfaceDevice", "Win32_Storage_FileSystem", "Win32_Security"] }
 
 
 

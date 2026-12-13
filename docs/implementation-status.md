@@ -1,6 +1,6 @@
 # Implementation status and manual acceptance
 
-Current application: **1.0.1**. All manual boxes are user-owned and intentionally unchecked. The v1.0.1 release suite passed 259 checks across three targets, including shared tests. These used simulated devices. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
+Current application: **1.1.0**. All manual boxes are user-owned and intentionally unchecked. The v1.1.0 software suite passed 273 checks across three targets, including shared tests. These used simulated devices. Current behavior lives in [feature contracts](features/README.md), with [known issues](known-issues.md) and [testing](testing.md) defining the limits.
 
 **Manual acceptance**  Automated tests cover the captured slot 2 response and Windows macro playback logic. Leave hardware checks open until verified on the target build.
 

@@ -19,7 +19,7 @@ impl TrayState {
             Self::Level(0..=5) => 2,
             Self::Level(6..=20) => 1,
             Self::Level(21..=100) => 0,
-            Self::Charging(Some(0..=100)) => 3,
+            Self::Charging(_) => 3,
             _ => return None,
         };
         Some(colors[index] & 0xffffff)
@@ -410,14 +410,16 @@ pub fn tray_icon(state: TrayState, numeric: bool, colors: [u32; 4]) -> anyhow::R
             );
         }
     } else {
-        let color = match state {
-            TrayState::Disconnected => "#9BA2AC",
-            TrayState::Unknown => "#E8B76A",
-            TrayState::Charging(_) => "#C7CDD4",
-            TrayState::Level(0..=5) => "#F06B70",
-            TrayState::Level(6..=20) => "#E8B76A",
-            TrayState::Level(_) => "#E0E4EB",
+        let fallback = if state == TrayState::Unknown {
+            0xE8B76A
+        } else {
+            0x9BA2AC
         };
+        let tint = format!(
+            "#{:06X}",
+            state.percentage_color(colors).unwrap_or(fallback)
+        );
+        let color = tint.as_str();
         for old in ["#E0E4EB", "#F06B70", "#F2B85B"] {
             svg = svg.replace(old, color);
         }

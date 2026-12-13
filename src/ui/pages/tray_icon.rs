@@ -102,7 +102,7 @@ impl Ui {
                     ),
             )
             .child(row()
-                .child(preference("Percentage colors","Applies to the numeric tray icon and the popup percentage."))
+                .child(preference("Battery colors","Applies to the shark ring, numeric tray icon and popup percentage."))
                 .child(reset))
             .child(colors)
             .child(

@@ -15,6 +15,8 @@ pub struct Store {
     pub profiles: BTreeMap<String, Config>,
     pub close_to_tray: bool,
     pub numeric_tray_icon: bool,
+    pub check_updates: bool,
+    pub skipped_version: Option<String>,
     pub tray_colors: [u32; 4],
     pub auto_apply: bool,
     pub selected_profile: String,
@@ -28,6 +30,8 @@ impl Default for Store {
             profiles: BTreeMap::new(),
             close_to_tray: true,
             numeric_tray_icon: false,
+            check_updates: true,
+            skipped_version: None,
             tray_colors: TRAY_COLORS,
             auto_apply: true,
             selected_profile: "Custom".into(),
@@ -43,6 +47,28 @@ fn path() -> Result<PathBuf> {
     )
 }
 impl Store {
+    pub fn backup_before_update() -> Result<()> {
+        Self::backup_file(&path()?)
+    }
+    pub(crate) fn backup_file(path: &std::path::Path) -> Result<()> {
+        if !path.try_exists()? {
+            return Ok(());
+        }
+        // Preserve the exact bytes, including fields a future version might not understand.
+        let raw = fs::read(path)?;
+        Self::load_from(path)?;
+        let backups = path.parent().unwrap().join("backups");
+        fs::create_dir_all(&backups)?;
+        let mut file = tempfile::Builder::new()
+            .prefix("before-update-")
+            .suffix(".json")
+            .tempfile_in(backups)?;
+        use std::io::Write;
+        file.write_all(&raw)?;
+        file.as_file().sync_all()?;
+        file.keep()?;
+        Ok(())
+    }
     pub fn mouse_artwork(&self) -> (&'static str, &'static str) {
         let (_, label, path) = MOUSE_IMAGES
             .iter()

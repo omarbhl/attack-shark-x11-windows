@@ -11,7 +11,7 @@ body:
     attributes:
       label: App version and source
       description: Include the release version, or the dev commit if built from source.
-      placeholder: v1.0.1 release / dev at commit ...
+      placeholder: v1.1.0 release / dev at commit ...
     validations:
       required: true
   - type: input

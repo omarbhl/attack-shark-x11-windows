@@ -209,12 +209,14 @@ impl Ui {
     fn sync_badge(&self, cx: &Context<Self>) -> Button {
         let (label, color) = if self.model.status.connected.is_none() {
             ("Offline", SILVER)
+        } else if self.model.recovering() {
+            ("Recovering…", INFO)
         } else if self.model.device.is_reading() {
             ("Reading…", INFO)
         } else if !self.model.valid {
             ("Check input", DANGER)
         } else if self.model.write_unconfirmed() {
-            ("Sync unconfirmed", CAUTION)
+            ("Retry sync", CAUTION)
         } else if self.model.in_flight.is_some() || self.model.dirty_at.is_some() {
             ("Syncing…", INFO)
         } else if self.model.confirmed.as_ref() == Some(&self.model.store.config) {
@@ -228,8 +230,19 @@ impl Ui {
             .h(px(32.))
             .px(px(6.))
             .tooltip(self.model.message.clone())
-            .accessibility_label("Open device diagnostics")
+            .accessibility_label(if label == "Retry sync" {
+                "Retry sync"
+            } else {
+                "Open device diagnostics"
+            })
             .on_click(cx.listener(|s, _, _, cx| {
+                if s.model.write_unconfirmed() {
+                    if !s.model.recovering() {
+                        s.model.retry_sync();
+                    }
+                    cx.notify();
+                    return;
+                }
                 s.recording = None;
                 s.page = Page::Device;
                 cx.notify();
@@ -411,7 +424,7 @@ impl Render for Ui {
             Page::TrayIcon => self.tray_icon_settings(cx).into_any_element(),
             Page::Profiles => self.profiles(cx),
             Page::Device => self.device_page(cx),
-            Page::Settings => self.settings(cx),
+            Page::Settings => self.settings(cx, viewport.height),
         };
         let controls = if self.page == Page::Buttons {
             div()

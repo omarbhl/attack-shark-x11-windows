@@ -574,7 +574,7 @@ dependencies = [
 
 [[package]]
 name = "attackshark-x11-windows"
-version = "1.0.1"
+version = "1.1.0"
 dependencies = [
  "anyhow",
  "auto-launch",
@@ -584,9 +584,12 @@ dependencies = [
  "hidapi",
  "raw-window-handle",
  "resvg 0.47.0",
+ "ring",
+ "semver",
  "serde",
  "serde_json",
  "smol",
+ "tempfile",
  "windows 0.62.2",
  "winresource",
 ]

@@ -29,6 +29,15 @@ pub const WIRELESS: u32 = LAVENDER;
 pub const BORDER: u32 = 0xE0E4EB26;
 pub const BORDER_HIGHLIGHT: u32 = 0xE0E4EB52;
 
+pub fn primary_button(cx: &gpui_kit::App) -> gpui_kit::component::button::ButtonCustomVariant {
+    gpui_kit::component::button::ButtonCustomVariant::new(cx)
+        .color(rgb(LAVENDER).into())
+        .foreground(rgb(DARK).into())
+        .hover_foreground(rgb(DARK).into())
+        .hover(rgb(LAVENDER_HIGHLIGHT).into())
+        .active(rgb(0xA58BE8).into())
+}
+
 // Static gradients and inset reflections simulate frosted glass without backdrop capture.
 pub fn glass_fill() -> Background {
     linear_gradient(
@@ -144,6 +153,8 @@ pub fn init(cx: &mut App) {
 
 pub fn asset(path: &str) -> Option<Vec<u8>> {
     match path {
+        "ui/shield-check.svg" => Some(include_bytes!("../../assets/ui/shield-check.svg").to_vec()),
+        "ui/refresh.svg" => Some(include_bytes!("../../assets/ui/refresh.svg").to_vec()),
         "ui/battery/full.png" => Some(rasterize(include_bytes!(
             "../../assets/ui/battery/battery-full.svg"
         ))),

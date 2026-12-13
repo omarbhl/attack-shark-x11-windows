@@ -129,6 +129,15 @@ pub fn install(model: Model, instance: platform::Instance, cx: &mut App) -> anyh
                     show_window(cx);
                 }
                 with_model(cx, |model, cx| model.poll(cx));
+                let runtime = cx.global::<Runtime>();
+                if runtime.active_model(cx).updates.ready()
+                    && !runtime
+                        .ui
+                        .as_ref()
+                        .is_some_and(|ui| ui.read(cx).recording_active())
+                {
+                    with_model(cx, |model, cx| model.try_install(cx));
+                }
                 refresh_popup(cx);
                 true
             });
@@ -266,11 +275,7 @@ pub fn refresh(cx: &mut App) {
     let icon_state = crate::icon::TrayState::from_status(&model.status);
     let numeric = model.store.numeric_tray_icon;
     let colors = model.store.tray_colors;
-    let icon_key = (
-        icon_state,
-        numeric,
-        icon_state.percentage_color(colors).filter(|_| numeric),
-    );
+    let icon_key = (icon_state, numeric, icon_state.percentage_color(colors));
     let icon_changed = runtime.icon_state != icon_key;
     let key = format!(
         "{:?}-{}-{:?}-{:?}-{}-{}-{}-{colors:?}",

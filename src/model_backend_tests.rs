@@ -21,6 +21,104 @@ fn expire(m: &mut Model) {
     m.dirty_at = Some(Instant::now() - Duration::from_secs(1));
     m.write_ready_at = Instant::now() - Duration::from_secs(1);
 }
+#[test]
+fn recovery_is_bounded_then_wake_or_one_click_can_resume() {
+    let mut m = connected();
+    let mut failed = m.status.clone();
+    failed.write_blocked = true;
+    m.update_status(failed.clone(), |_| {});
+    assert!(m.recovering());
+    assert!(!m.device.is_reading());
+    for reopen in [false, true, false] {
+        m.recover_sync(Instant::now() + Duration::from_secs(10));
+        assert!(m.update_busy());
+        assert_eq!(m.device.take_recovery_read(), Some(reopen));
+        failed.read_revision += 1;
+        m.update_status(failed.clone(), |_| {});
+        assert!(m.device.take_test_job().is_none());
+    }
+    assert!(!m.recovering());
+    m.recover_sync(Instant::now() + Duration::from_secs(60));
+    assert!(!m.device.is_reading());
+    m.retry_sync();
+    assert_eq!(m.device.take_recovery_read(), Some(false));
+    m.recovery.attempts = 3;
+    m.recovery.due = Some(Instant::now());
+    failed.battery_seen = Some(Instant::now());
+    m.update_status(failed.clone(), |_| {});
+    m.update_status(failed, |_| {});
+    assert_eq!(m.device.take_recovery_read(), Some(false));
+}
+#[test]
+fn recovery_reconciles_only_newer_safe_edits_on_same_profile() {
+    for switch in [false, true] {
+        let mut m = connected();
+        let original = m.store.config.clone();
+        m.set_polling_rate(500);
+        m.apply();
+        assert!(m.update_busy());
+        let (id, sent, _) = m.device.take_test_job().unwrap();
+        m.set_polling_rate(125);
+        let mut state = m.status.clone();
+        state.write_blocked = true;
+        state.result = Some((id, sent, false));
+        m.update_status(state.clone(), |_| {});
+        m.recover_sync(Instant::now() + Duration::from_secs(1));
+        assert_eq!(m.device.take_recovery_read(), Some(false));
+        let mut actual = original.clone();
+        actual.debounce = 14;
+        if switch {
+            actual.profile_count = 2;
+            actual.profile = 2;
+        }
+        state.result = None;
+        state.write_blocked = false;
+        state.read_revision = 1;
+        state.read_config = Some(actual.clone());
+        m.update_status(state, |_| {});
+        assert!(!m.write_unconfirmed());
+        assert_eq!(m.store.config.debounce, 14);
+        assert_eq!(m.confirmed, Some(actual.clone()));
+        if switch {
+            assert_eq!(m.store.config, actual);
+            assert!(m.dirty_at.is_none());
+        } else {
+            assert_eq!(m.store.config.polling, 125);
+            expire(&mut m);
+            m.apply();
+            let (_, _, reports) = m.device.take_test_job().unwrap();
+            assert_eq!(reports.len(), 1);
+            assert_eq!(reports[0][0], 6);
+        }
+    }
+}
+#[test]
+fn recovery_does_not_replay_failed_batch_or_carry_it_to_another_mouse() {
+    let mut m = connected();
+    let original = m.store.config.clone();
+    m.set_polling_rate(500);
+    m.apply();
+    let (id, sent, _) = m.device.take_test_job().unwrap();
+    let mut status = m.status.clone();
+    status.result = Some((id, sent, false));
+    status.write_blocked = true;
+    m.update_status(status.clone(), |_| {});
+    m.recover_sync(Instant::now() + Duration::from_secs(2));
+    assert_eq!(m.device.take_recovery_read(), Some(false));
+    status.read_revision += 1;
+    status.read_config = Some(original.clone());
+    status.write_blocked = false;
+    status.result = None;
+    m.update_status(status.clone(), |_| {});
+    assert_eq!(m.store.config, original);
+    assert!(m.dirty_at.is_none() && m.device.take_test_job().is_none());
+    status.write_blocked = true;
+    m.update_status(status.clone(), |_| {});
+    status.connected = None;
+    status.write_blocked = false;
+    m.update_status(status, |_| {});
+    assert!(m.recovery.due.is_none() && !m.device.is_reading());
+}
 
 #[test]
 fn held_click_windows_and_onboard_routes_do_not_substitute_fixed_speed_fire() {
