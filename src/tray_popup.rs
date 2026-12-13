@@ -297,6 +297,7 @@ impl Render for TrayPopup {
         }
         let telemetry = div()
             .id("popup-telemetry")
+            .test_support()
             .w(px(122.))
             .flex_shrink_0()
             .flex()
@@ -363,6 +364,9 @@ impl Render for TrayPopup {
                     .text_size(px(11.))
                     .text_color(rgb(SILVER)),
             );
+        // The white side photo is square with transparent bands above and below.
+        // Center its full canvas and clip only the padding inside the device row.
+        let white = s.artwork == "mouse/white-side-transparent.png";
         let device = div()
             .w_full()
             .h(px(if compact { 102. } else { 112. }))
@@ -376,15 +380,20 @@ impl Render for TrayPopup {
             .child(
                 div()
                     .id("popup-mouse")
+                    .test_support()
                     .flex_1()
                     .min_w_0()
                     .h(px(101.))
                     .pb(px(10.))
-                    .children(
-                        self.artwork
-                            .clone()
-                            .map(|image| img(image).size_full().object_fit(ObjectFit::Contain)),
-                    ),
+                    .when(white, |d| d.flex().items_center().overflow_hidden())
+                    .children(self.artwork.clone().map(|image| {
+                        img(image)
+                            .id("popup-artwork")
+                            .size_full()
+                            .when(white, |i| i.h(px(220.)).flex_shrink_0())
+                            .object_fit(ObjectFit::Contain)
+                            .test_support()
+                    })),
             )
             .child(telemetry);
         let shortcuts = div()
@@ -592,6 +601,36 @@ mod render_tests {
     use super::{Model, Snapshot, TrayPopup};
     use gpui_kit::test::TestWindowExt;
     use gpui_kit::{TestAppContext, px, size};
+    #[gpui_kit::test]
+    fn white_mouse_stays_centered_across_display_scales(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::ui::theme::init(cx);
+        });
+        let mut model = Model::new();
+        model.store.mouse_image = 0;
+        let (_, cx) =
+            cx.add_window_view(|w, cx| TrayPopup::new(Snapshot::from_model(&model), w, cx));
+        for scale in [1., 1.25, 1.5, 1.75, 2.] {
+            cx.simulate_scale_factor_change(scale);
+            for (width, height) in [(380., 365.), (340., 345.)] {
+                cx.simulate_resize(size(px(width), px(height)));
+                let (frame, photo, telemetry, controls) = cx.update(|w, cx| {
+                    w.render_frame(cx);
+                    (
+                        w.find("popup-mouse").bounds(),
+                        w.find("popup-artwork").bounds(),
+                        w.find("popup-telemetry").bounds(),
+                        w.find("quick-dpi").bounds(),
+                    )
+                });
+                assert!((photo.center().y - frame.center().y + px(5.)).abs() <= px(1.));
+                assert!((photo.size.width - frame.size.width).abs() <= px(1.));
+                assert!(photo.right() <= telemetry.left());
+                assert!(frame.bottom() < controls.top());
+            }
+        }
+    }
     #[gpui_kit::test]
     fn popup_controls_render_without_conflicting_hover_styles(cx: &mut TestAppContext) {
         cx.update(|cx| {

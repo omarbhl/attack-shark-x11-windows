@@ -1,6 +1,6 @@
 # Feature contracts
 
-Current application: **1.0.0**. These contracts describe the current app and implementation together. Use the unchecked [implementation status](../implementation-status.md) to record your own results; it is the acceptance ledger, not a list of planned code.
+Current application: **1.0.1**. These contracts describe the current app and implementation together. Use the unchecked [implementation status](../implementation-status.md) to record your own results; it is the acceptance ledger, not a list of planned code.
 
 | Feature IDs | Contract |
 

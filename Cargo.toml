@@ -1,6 +1,6 @@
 [package]
 name = "attackshark-x11-windows"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 description = "Windows configurator for the Attack Shark X11 mouse"
 license = "MIT"

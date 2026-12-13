@@ -1,6 +1,6 @@
 # AttackShark X11 Windows protocol authority
 
-Current: **1.0.0**, 2026-12-12. The sole external authority is [HarukaYamamoto0/attack-shark-x11-driver at 247eda6153bd517e953f7505a133d43f923fe32f](https://github.com/HarukaYamamoto0/attack-shark-x11-driver/tree/247eda6153bd517e953f7505a133d43f923fe32f). Use its source together with its docs. Superseded protocol notes are not current authority. The comparison audit records unresolved differences without overriding this source.
+Current: **1.0.1**, 2026-12-13. The sole external authority is [HarukaYamamoto0/attack-shark-x11-driver at 247eda6153bd517e953f7505a133d43f923fe32f](https://github.com/HarukaYamamoto0/attack-shark-x11-driver/tree/247eda6153bd517e953f7505a133d43f923fe32f). Use its source together with its docs. Superseded protocol notes are not current authority. The comparison audit records unresolved differences without overriding this source.
 
 ## Transport and framing
 
