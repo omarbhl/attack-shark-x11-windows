@@ -11,7 +11,7 @@
 
 Formerly OpenShark. This is an independent project, not official Attack Shark software.
 
-**[Download v1.0.0 for Windows x64](https://github.com/omarbhl/attack-shark-x11-windows/releases/download/v1.0.0/attackshark-x11-windows.exe)** · [Release notes and checksums](https://github.com/omarbhl/attack-shark-x11-windows/releases/tag/v1.0.0)
+**[Download v1.0.1 for Windows x64](https://github.com/omarbhl/attack-shark-x11-windows/releases/download/v1.0.1/attackshark-x11-windows.exe)** · [Release notes and checksums](https://github.com/omarbhl/attack-shark-x11-windows/releases/tag/v1.0.1)
 
 **Working** — Battery reporting, tray controls, DPI, polling, lighting, button assignments, saved PC profiles and Windows macro playback. Keep the app or tray running for playback.
 
@@ -90,7 +90,7 @@ The popup shows real connection/battery state and follows the saved artwork pref
 
 ## Upgrading from OpenShark
 
-Quit the old tray app before starting v1.0.0. If the new settings file is absent, valid settings from `%LOCALAPPDATA%\OpenShark\settings.json` are copied into the new location. The original remains untouched. Existing or corrupt destination data is not silently overwritten. Settings schema version 2 is separate from the app's v1.0.0 release number.
+Quit the old tray app before starting v1.0.1. If the new settings file is absent, valid settings from `%LOCALAPPDATA%\OpenShark\settings.json` are copied into the new location. The original remains untouched. Existing or corrupt destination data is not silently overwritten. Settings schema version 2 is separate from the app's v1.0.1 release number.
 
 | Data | Location |
 | --- | --- |

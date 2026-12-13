@@ -1,6 +1,6 @@
 # Known issues and verification limits
 
-Current application: **1.0.0**. These are unresolved limitations, not hidden passing acceptance items.
+Current application: **1.0.1**. These are unresolved limitations, not hidden passing acceptance items.
 
 | Area | Current state | Follow-up |
 | --- | --- | --- |
@@ -13,6 +13,6 @@ Current application: **1.0.0**. These are unresolved limitations, not hidden pas
 | Battery runtime | The receiver can repeatedly report 100% while discharging. The device page flags unchanged full readings after an hour. No time-remaining estimator is implemented. | Deferred in the roadmap. |
 | Unsupported features | Bluetooth, other mouse models, LOD, Motion Sync, and global execution speed are not offered as working controls. | Do not imply support based on reference mockups. |
 
-The v1.0.0 release suite passed 258 checks across three targets, including shared tests. These used simulated devices. Historical results include 24 production-worker wireless cases and rapid DPI/Hz queue checks, with a verified restore; later wired reads matched that baseline. Macro writes and the unresolved timer behavior are not covered by those passes.
+The v1.0.1 release suite passed 259 checks across three targets, including shared tests. These used simulated devices. Historical results include 24 production-worker wireless cases and rapid DPI/Hz queue checks, with a verified restore; later wired reads matched that baseline. Macro writes and the unresolved timer behavior are not covered by those passes.
 
 For exact observations, failed bytes and restoration history, see [hardware investigations](history/hardware-investigation.md). The [manual checklist](implementation-status.md) remains user-owned. Keep genuine failures visible; use Device read/reconnect recovery to inspect the current state before further edits.

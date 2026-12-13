@@ -1,8 +1,8 @@
 # Documentation
 
-Current application: **AttackShark X11 Windows 1.0.0**. Implemented behavior and physical acceptance are separate.
+Current application: **AttackShark X11 Windows 1.0.1**. Implemented behavior and physical acceptance are separate.
 
-See the [release notes](release-notes/v1.0.0.md) for verified features and hardware limitations.
+See the [release notes](release-notes/v1.0.1.md) for the tray fix and [v1.0.0 notes](release-notes/v1.0.0.md) for features and hardware limitations.
 
 | Document | Owns |
 | --- | --- |
@@ -12,7 +12,7 @@ See the [release notes](release-notes/v1.0.0.md) for verified features and hardw
 | [Architecture](architecture.md) | Modules, model, worker and window lifetime |
 | [Visual system](visual-theme.md) | Current Lunar Glass implementation and user-requested overrides |
 | [Testing](testing.md) | Software commands, safe boundaries and hardware acceptance |
-| [v1.0.0 release notes](release-notes/v1.0.0.md) | Windows download, upgrade instructions and known limits |
+| [v1.0.1 release notes](release-notes/v1.0.1.md) | White mouse alignment in the tray popup |
 | [Assignment/macro test guide](testing/assignments-macros.md) | Explicit read/write/readback/restore commands and manual playback checks |
 | [USB assignment/macro session](history/assignment-macro-session-2026-12-06.md) | Current physical failures, verified recovery and remaining acceptance work |
 | [Implementation status](implementation-status.md) | User-owned manual checklist, grouped by current feature |
